@@ -27,6 +27,7 @@
 | Disponibilidad | Inmediata | Decisión del usuario, 2026-11-24 |
 | Permiso de trabajo en España | Sí | Decisión del usuario, 2026-11-24 |
 | Movilidad | Valencia base; Barcelona y Madrid desplazable | sources/criterios-busqueda.md |
+| Vehículo propio | Sí | el usuario lo indica 2026-11-26 |
 
 ## Respuestas frecuentes
 

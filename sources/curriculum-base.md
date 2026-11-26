@@ -62,4 +62,17 @@ Plataforma IoT de extremo a extremo para el control de acceso a edificios inteli
 
 **FP2 – Especialista en Instalaciones de Líneas Eléctricas** — Escuelas Profesionales Luis Amigó, 1996–2001.
 
-**Cursos:** Hardware Hacking Bootcamp (2025) — <a href="https://github.com/elarreglador/Curriculum/blob/main/certificados/Hardware_hacking_2025dic.pdf">certificado</a>; Hardware Hacking desde 0: Pirate Bus (2026) — <a href="https://github.com/elarreglador/Curriculum/blob/main/certificados/Hardware_hacking_2026ener.pdf">certificado</a>; Flutter (50 h) y REST API con NodeJS y AdonisJS (2024). Inglés B1.
+**Cursos:**
+
+- Hardware Hacking Bootcamp (2025) — <a href="https://github.com/elarreglador/Curriculum/blob/main/certificados/Hardware_hacking_2025dic.pdf">certificado</a>
+- Hardware Hacking desde 0: Pirate Bus (2026) — <a href="https://github.com/elarreglador/Curriculum/blob/main/certificados/Hardware_hacking_2026ener.pdf">certificado</a>
+- Flutter – De cero a experto (50 h) y REST API con NodeJS y AdonisJS (2024)
+
+Inglés B1.
+
+<p class="etiqueta">INFORMACIÓN ADICIONAL</p>
+
+- Vehículo propio
+- Disponibilidad inmediata
+- Ubicación: Burjassot (Valencia)
+- Desplazamiento a Barcelona y Madrid

@@ -252,10 +252,10 @@ Reglas del fichero:
    decidió **actualizar** una candidatura existente, omite este paso y edita los
    archivos del directorio ya existente.
 2. **Edita esa copia**, conservando su estructura. La estructura es fija:
-   cabecera con foto y contacto, y cinco secciones marcadas solo por su rótulo:
+   cabecera con foto y contacto, y seis secciones marcadas solo por su rótulo:
    PERFIL, EXPERIENCIA (con `Experiencia Anterior` como subbloque),
-   PROYECTO DESTACADO, STACK y FORMACION. No añadas títulos `##`: el rótulo
-   gris ya es el encabezado de la sección.
+   PROYECTO DESTACADO, STACK, FORMACION e INFORMACIÓN ADICIONAL. No añadas
+   títulos `##`: el rótulo gris ya es el encabezado de la sección.
 3. Adapta el texto según la empresa y el puesto:
    - **Tagline de la cabecera** (`<strong>` bajo el nombre): el rótulo con el que
      te presentas. Ajusta el énfasis según el sector.

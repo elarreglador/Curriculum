@@ -324,8 +324,9 @@ la oferta**: solo se anota lo que no encaja y se sigue con el envío.
    primera línea con el nombre; `padding-left` no lo respeta Writer. El CV no
    tiene sección `Contacto`: los datos van en la cabecera. Cada sección se marca
    solo con un `<p class="etiqueta">` gris (PERFIL, EXPERIENCIA, PROYECTO
-   DESTACADO, STACK, FORMACION); no hay un segundo título azul. Los puestos van
-   en `h3` a 10,5 pt.
+   DESTACADO, STACK, FORMACION, INFORMACIÓN ADICIONAL); no hay un segundo título
+   azul. Los puestos van en `h3` a 10,5 pt. El vehículo propio consta en
+   `sources/datos-candidatura.md` para responder formularios.
 
 ### Paso 7 — Rellenar el formulario
 

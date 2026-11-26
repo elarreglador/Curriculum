@@ -125,6 +125,7 @@ Fichero versionable, interno, con valores permanentes. Los datos verificables se
 | Disponibilidad | inmediata | — |
 | Permiso de trabajo en España | si | — |
 | Movilidad | Valencia base; Barcelona y Madrid desplazable | sources/criterios-busqueda.md |
+| Vehículo propio | si | el usuario lo indica 2026-11-26 |
 
 ## Respuestas frecuentes
 
