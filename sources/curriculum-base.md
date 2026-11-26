@@ -1,16 +1,16 @@
 <table width="700" bgcolor="#243b53">
-<!-- Anchos ABSOLUTOS en px a proposito. El importador HTML de LibreOffice ignora
+<!-- Anchos ABSOLUTOS en px a propósito. El importador HTML de LibreOffice ignora
      los porcentajes: con width="100%" la columna del texto se estrecha y el
-     nombre se parte en tres lineas. 700 px es el ancho util de A4 con los
-     margenes por defecto (1,2 cm). El atributo bgcolor (no CSS) es el que
+     nombre se parte en tres líneas. 700 px es el ancho útil de A4 con los
+     márgenes por defecto (1,2 cm). El atributo bgcolor (no CSS) es el que
      respeta LibreOffice al importar el fondo de la banda. Los iconos van junto
      al nombre y usan las versiones -white: los originales no se ven sobre el azul. -->
 <tr>
 <td width="90" valign="top" align="left" bgcolor="#243b53"><img src="pin.png" width="90" height="90" alt="David Moreno Bolívar"></td>
 <td width="610" valign="top" bgcolor="#243b53">
 <p class="nombre">David Moreno Bolívar <a href="https://www.linkedin.com/in/elarreglador/"><img src="linkedin-white.png" width="14" height="14" alt="LinkedIn"></a> <a href="https://github.com/elarreglador/"><img src="github-white.png" width="14" height="14" alt="GitHub"></a></p>
-<p class="rotulo"><strong style="color: #d7e2ec; font-weight: normal;">Desarrollador de Software Embebido y Firmware · C/C++ · IoT · Backend Python/Linux</strong></p>
-<p class="contacto">elarreglador@protonmail.com · <a href="https://elarreglador.eu/" class="luz">elarreglador.eu</a> · 651 73 77 65</p>
+<p class="rotulo"><strong style="color: #d7e2ec; font-weight: normal;">Desarrollador de Software Embebido y Firmware · C/C++ · IoT · Backend · Linux</strong></p>
+<p class="contacto"><a href="mailto:elarreglador@protonmail.com" class="luz">elarreglador@protonmail.com</a> · <a href="https://elarreglador.eu/" class="luz">https://elarreglador.eu</a> · 651 73 77 65</p>
 </td>
 </tr>
 </table>
@@ -26,16 +26,18 @@ Trabajo de extremo a extremo en software embebido y firmware sobre ESP32 con C/C
 ### CTO de Infraestructura Física y Digital — Living Properties S.L.
 **Agosto 2025 – Julio 2026**
 
-- Dirigí la arquitectura tecnológica de soluciones de gestión automatizada de espacios inteligentes, del dispositivo al despliegue en producción.
-- Programé la apertura remota de puertas de acceso, cerrando el circuito entre hardware y usuario final.
-- Administré servidores Linux y diseñé e implanté redes Zigbee de domótica para edificios inteligentes.
-- Definí los procesos y la documentación técnica para la incorporación de nuevos miembros al equipo.
+<ul>
+<li style="margin-left: 4pt;">Implante el stack de soluciones de [<a href="https://www.thepodsuitehostel.com/es" class="enlace">The POD Suite Hostel</a>] en Av. Giorgeta.</li>
+<li>Redes cableadas e inalámbricas + instalación eléctrica + Hardware + firmware + software para control de acceso al edificio, dormitorios y camas, cerrando el circuito entre hardware y usuario final.</li>
+<li>Administré servidores Linux e implanté redes Zigbee de domótica para alumbrado, control de presencia, etc.</li>
+</ul>
+
 
 ### Programador Embebido IoT en prácticas (FCT) — Living Properties S.L.
 **Marzo 2025 – Junio 2025**
 
-- Diseñé e implementé en C/C++ la lógica de control y la interfaz en ESP32-S3 para periféricos Zigbee/MQTT sobre UART, I2C y SPI.
-- Inicié la apertura remota de puertas de acceso y resolví las primeras tareas de fabricación aditiva (impresión 3D).
+- Diseñé e implementé en C/C++ la lógica de control y la interfaz en ESP32-S3 para periféricos Zigbee/MQTT.
+- Inicié trabajos de apertura remota de puertas de acceso y resolví tareas de fabricación aditiva (impresión 3D).
 
 ### Experiencia Anterior
 
@@ -45,9 +47,11 @@ Trabajo de extremo a extremo en software embebido y firmware sobre ESP32 con C/C
 
 **Auxiliar electricista (desde 2002)** — Instalaciones industriales y viviendas: cuadros, cableado, normativa y puesta en marcha.
 
-<p class="etiqueta">PROYECTO DESTACADO</p>
+<p class="etiqueta">PROYECTOS DESTACADOS</p>
 
-Plataforma IoT de extremo a extremo para el control de acceso a edificios inteligentes, diseñada y desplegada de principio a fin: **ESP32-C6** con firmware en **C/C++** → red **Zigbee** → protocolo **MQTT** → **Node-RED** → despliegue en **Kubernetes** para alta disponibilidad. Un sistema que se diseña desde cero, se despliega en cloud y se opera con criterios de producción; el punto de partida es el dispositivo, no el navegador.
+<b>CONTROL DE ACCESO</b> — Plataforma IoT de extremo a extremo para hoteles cápsula inteligentes, diseñada y desplegada de principio a fin: **ESP32-C6** con firmware en **C/C++** → red **Zigbee** → protocolo **MQTT** → **Node-RED** → despliegue en **Kubernetes** para alta disponibilidad. Un sistema que se diseña desde cero, se despliega en cloud y se opera con criterios de producción.
+
+<b>D-LAB</b> — laboratorio de infraestructura en casa: cluster Kubernetes sobre contenedores LXC en varios Dell OptiPlex, almacenamiento replicado GlusterFS, acceso remoto por WireGuard y servicios publicados con ingress-nginx y cert-manager. En producción: landing, Grafana, Node-RED, SDR, bot de Telegram, Prometheus y AlertManager para la monitorización. [<a href="https://github.com/elarreglador/D-Lab" class="enlace">Github</a>] [<a href="https://elarreglador.eu" class="enlace">elarreglador.eu</a>]
 
 <p class="etiqueta">STACK</p>
 
@@ -56,16 +60,16 @@ Plataforma IoT de extremo a extremo para el control de acceso a edificios inteli
 - **Cloud, DevOps y sistemas:** Kubernetes (k8s), Docker, GNU/Linux, Bash, redes TCP/IP, LXC, alta disponibilidad, Git, GitHub, Visual Studio Code, Android Studio, Warp Terminal, OpenCode.
 - **Metodologías:** Desarrollo Ágil, arquitectura de software, buenas prácticas, autonomía y formación continua.
 
-<p class="etiqueta">FORMACION</p>
+<p class="etiqueta">FORMACIÓN</p>
 
-**C.F.S. Desarrollo de Aplicaciones Multiplataforma (DAM)** — IES Abastos, 2020–2025. TFC: <a href="https://github.com/elarreglador/TFC-Panpaceli">Panpaceli</a>.
+**C.F.S. Desarrollo de Aplicaciones Multiplataforma (DAM)** — IES Abastos, 2020–2025. TFC: [<a href="https://github.com/elarreglador/TFC-Panpaceli" class="enlace">Panpaceli</a>].
 
 **FP2 – Especialista en Instalaciones de Líneas Eléctricas** — Escuelas Profesionales Luis Amigó, 1996–2001.
 
 **Cursos:**
 
-- Hardware Hacking Bootcamp (2025) — <a href="https://github.com/elarreglador/Curriculum/blob/main/certificados/Hardware_hacking_2025dic.pdf">certificado</a>
-- Hardware Hacking desde 0: Pirate Bus (2026) — <a href="https://github.com/elarreglador/Curriculum/blob/main/certificados/Hardware_hacking_2026ener.pdf">certificado</a>
+- Hardware Hacking Bootcamp (2025) — [<a href="https://github.com/elarreglador/Curriculum/blob/main/certificados/Hardware_hacking_2025dic.pdf" class="enlace">certificado</a>]
+- Hardware Hacking desde 0: Pirate Bus (2026) — [<a href="https://github.com/elarreglador/Curriculum/blob/main/certificados/Hardware_hacking_2026ener.pdf" class="enlace">certificado</a>]
 - Flutter – De cero a experto (50 h) y REST API con NodeJS y AdonisJS (2024)
 
 Inglés B1.

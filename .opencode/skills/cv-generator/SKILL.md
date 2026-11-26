@@ -254,7 +254,7 @@ Reglas del fichero:
 2. **Edita esa copia**, conservando su estructura. La estructura es fija:
    cabecera con foto y contacto, y seis secciones marcadas solo por su rótulo:
    PERFIL, EXPERIENCIA (con `Experiencia Anterior` como subbloque),
-   PROYECTO DESTACADO, STACK, FORMACION e INFORMACIÓN ADICIONAL. No añadas
+   PROYECTOS DESTACADOS, STACK, FORMACION e INFORMACIÓN ADICIONAL. No añadas
    títulos `##`: el rótulo gris ya es el encabezado de la sección.
 3. Adapta el texto según la empresa y el puesto:
    - **Tagline de la cabecera** (`<strong>` bajo el nombre): el rótulo con el que
@@ -268,6 +268,10 @@ Reglas del fichero:
      relevante.
    - **Tecnologías:** reordena las cuatro líneas para que la primera sea la que
      más pesa en la oferta. No añadas ninguna que no esté en la base.
+   - **Enlaces:** los del cuerpo van entre corchetes fuera del `<a>`, con el
+     texto en cursiva (`[<a …>Github</a>]`); en la cabecera se muestra la URL
+     completa sin corchetes (`https://elarreglador.eu`). El email es un
+     `mailto:` en cursiva y los iconos siguen siendo imágenes.
 
 **Adapta, no inventes:** todo el contenido debe ser trazable a
 `sources/curriculum-base.md`. No añadidas tecnologías, certificaciones ni

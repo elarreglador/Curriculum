@@ -39,7 +39,8 @@ p { margin: 4pt 0; }
 li { margin: 0 0 2pt 0; page-break-inside: avoid; }
 ul { margin: 3pt 0 6pt 0; padding-left: 13pt; }
 a { color: #2f7d85; text-decoration: none; }
-.luz { color: #d7e2ec; }
+.luz { color: #d7e2ec; font-style: italic; }
+.enlace { font-style: italic; }
 .etiqueta { color: #6b7b8c; font-size: 7.5pt; font-weight: bold; text-transform: uppercase; letter-spacing: 1pt; margin: 11pt 0 0 0; page-break-after: avoid; page-break-inside: avoid; }
 .nombre { color: #ffffff; font-size: 24pt; font-weight: bold; line-height: 1.05; margin: 0 0 2pt 0; margin-left: 0; }
 .rotulo { color: #d7e2ec; font-size: 9.5pt; margin: 0; margin-left: 0; }

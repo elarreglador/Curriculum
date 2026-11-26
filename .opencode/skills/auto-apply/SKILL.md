@@ -323,10 +323,18 @@ la oferta**: solo se anota lo que no encaja y se sigue con el envío.
    `.contacto` lleva `text-indent: 1.5pt` (2 px a 100 dpi) para alinear su
    primera línea con el nombre; `padding-left` no lo respeta Writer. El CV no
    tiene sección `Contacto`: los datos van en la cabecera. Cada sección se marca
-   solo con un `<p class="etiqueta">` gris (PERFIL, EXPERIENCIA, PROYECTO
-   DESTACADO, STACK, FORMACION, INFORMACIÓN ADICIONAL); no hay un segundo título
-   azul. Los puestos van en `h3` a 10,5 pt. El vehículo propio consta en
-   `sources/datos-candidatura.md` para responder formularios.
+   solo con un `<p class="etiqueta">` gris (PERFIL, EXPERIENCIA, PROYECTOS
+   DESTACADOS, STACK, FORMACION, INFORMACIÓN ADICIONAL); no hay un segundo título
+   azul. Los puestos van en `h3` a 10,5 pt. Los enlaces de texto van en cursiva
+   mediante `class="enlace"`; los de la cabecera usan `.luz`, incluido el email
+   como `<a href="mailto:…" class="luz">`. En el cuerpo los corchetes van fuera
+   del `<a>` (`[<a …>Github</a>]`) para que solo el texto esté en cursiva; en la
+   cabecera se muestra la URL completa sin corchetes. Los iconos se dejan como
+   imágenes. Un `<a>` dentro de un `<li>` desplaza la sangría 4 pt en
+   LibreOffice: la lista del CTO va en HTML explícito con
+   `<li style="margin-left: 4pt;">` en el primer elemento para compensarlo.
+   El vehículo propio consta en `sources/datos-candidatura.md` para responder
+   formularios.
 
 ### Paso 7 — Rellenar el formulario
 
