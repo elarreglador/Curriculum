@@ -15,13 +15,13 @@
 </tr>
 </table>
 
-## Perfil Profesional
+<p class="etiqueta">PERFIL</p>
 
 Desarrollador de software con perfil híbrido: electricidad (FP2) y desarrollo de aplicaciones multiplataforma (DAM), con más de 20 años en hardware, soporte técnico avanzado y gestión de infraestructuras.
 
 Trabajo de extremo a extremo en software embebido y firmware sobre ESP32 con C/C++ y Linux, y en backend con Python, Node.js y Java: análisis de requisitos, arquitectura, programación, despliegue y operación en producción. Aporto firmware en producción sobre microcontroladores y backend con APIs REST, bases de datos y Kubernetes, más la lectura de la capa física —electricidad, redes y hardware— cuando el producto toca el mundo real. Trabajo a diario con agentes de código con IA: delego tareas acotadas, reviso, depuro y pruebo el resultado antes de darlo por bueno.
 
-## Experiencia Laboral
+<p class="etiqueta">EXPERIENCIA</p>
 
 ### CTO de Infraestructura Física y Digital — Living Properties S.L.
 **Agosto 2025 – Julio 2026**
@@ -45,18 +45,18 @@ Trabajo de extremo a extremo en software embebido y firmware sobre ESP32 con C/C
 
 **Auxiliar electricista (desde 2002)** — Instalaciones industriales y viviendas: cuadros, cableado, normativa y puesta en marcha.
 
-## Proyecto Destacado: Plataforma IoT de Extremo a Extremo
+<p class="etiqueta">PROYECTO DESTACADO</p>
 
-Control de acceso para edificios inteligentes diseñado y desplegado de principio a fin: **ESP32-C6** con firmware en **C/C++** → red **Zigbee** → protocolo **MQTT** → **Node-RED** → despliegue en **Kubernetes** para alta disponibilidad. Un sistema que se diseña desde cero, se despliega en cloud y se opera con criterios de producción; el punto de partida es el dispositivo, no el navegador.
+Plataforma IoT de extremo a extremo para el control de acceso a edificios inteligentes, diseñada y desplegada de principio a fin: **ESP32-C6** con firmware en **C/C++** → red **Zigbee** → protocolo **MQTT** → **Node-RED** → despliegue en **Kubernetes** para alta disponibilidad. Un sistema que se diseña desde cero, se despliega en cloud y se opera con criterios de producción; el punto de partida es el dispositivo, no el navegador.
 
-## Tecnologías
+<p class="etiqueta">STACK</p>
 
 - **Embebido y firmware:** C, C++, ESP32, microcontroladores, firmware, sistemas embebidos, UART, I2C, SPI, Zigbee, MQTT, Node-RED, Arduino, Raspberry Pi, electrónica, automatización de edificios.
 - **Backend y datos:** Python, Java, JavaScript, PHP, Node.js, Dart, Flutter, C#, MySQL, MariaDB, PostgreSQL, APIs REST, microservicios, JSON.
 - **Cloud, DevOps y sistemas:** Kubernetes (k8s), Docker, GNU/Linux, Bash, redes TCP/IP, LXC, alta disponibilidad, Git, GitHub, Visual Studio Code, Android Studio, Warp Terminal, OpenCode.
 - **Metodologías:** Desarrollo Ágil, arquitectura de software, buenas prácticas, autonomía y formación continua.
 
-## Formación
+<p class="etiqueta">FORMACION</p>
 
 **C.F.S. Desarrollo de Aplicaciones Multiplataforma (DAM)** — IES Abastos, 2020–2025. TFC: <a href="https://github.com/elarreglador/TFC-Panpaceli">Panpaceli</a>.
 

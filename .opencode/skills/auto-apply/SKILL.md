@@ -322,7 +322,10 @@ la oferta**: solo se anota lo que no encaja y se sigue con el envío.
    sobre la banda, porque el importador ignora `style`, `table a` y `<font>`.
    `.contacto` lleva `text-indent: 1.5pt` (2 px a 100 dpi) para alinear su
    primera línea con el nombre; `padding-left` no lo respeta Writer. El CV no
-   tiene sección `Contacto`: los datos van en la cabecera.
+   tiene sección `Contacto`: los datos van en la cabecera. Cada sección se marca
+   solo con un `<p class="etiqueta">` gris (PERFIL, EXPERIENCIA, PROYECTO
+   DESTACADO, STACK, FORMACION); no hay un segundo título azul. Los puestos van
+   en `h3` a 10,5 pt.
 
 ### Paso 7 — Rellenar el formulario
 

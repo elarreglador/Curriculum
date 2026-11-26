@@ -25,18 +25,22 @@ DEFAULT_TMP = REPO / "SENSIBLE" / "tmp"
 # font-family explícita: sin ella Writer les aplica su serif por defecto.
 # La banda de cabecera es la única tabla del CV. Su fondo se pone con el
 # atributo bgcolor en la plantilla: LibreOffice ignora background-color en td.
-# El blanco del nombre también va en línea para no borrar el título de la carta.
+# El blanco del nombre va en la clase .nombre para no borrar el título de la
+# carta. Cada sección se marca solo con una etiqueta gris (.etiqueta); no hay
+# un segundo título azul encima. Un eventual h2 se estila igual, para que un
+# agente que adapte el CV no introduzca un encabezado de serif por defecto.
 CSS = """
 @page { size: A4; margin: 1.5cm; }
 body { font-family: "Liberation Sans", Arial, sans-serif; font-size: 10.5pt; line-height: 1.30; color: #1c2733; }
 h1 { font-family: "Liberation Sans", Arial, sans-serif; font-size: 24pt; line-height: 1.05; color: #243b53; margin: 0 0 2pt 0; margin-left: 0; padding-left: 0; }
-h2 { font-family: "Liberation Sans", Arial, sans-serif; font-size: 10.5pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.8pt; color: #243b53; border-left: 3px solid #2f7d85; padding-left: 6pt; margin: 13pt 0 5pt 0; page-break-after: avoid; page-break-inside: avoid; }
+h2 { font-family: "Liberation Sans", Arial, sans-serif; font-size: 7.5pt; font-weight: bold; text-transform: uppercase; letter-spacing: 1pt; color: #6b7b8c; margin: 11pt 0 0 0; page-break-after: avoid; page-break-inside: avoid; }
 h3 { font-family: "Liberation Sans", Arial, sans-serif; font-size: 10.5pt; font-weight: bold; color: #243b53; margin: 9pt 0 2pt 0; page-break-after: avoid; page-break-inside: avoid; }
 p { margin: 4pt 0; }
 li { margin: 0 0 2pt 0; page-break-inside: avoid; }
 ul { margin: 3pt 0 6pt 0; padding-left: 13pt; }
 a { color: #2f7d85; text-decoration: none; }
 .luz { color: #d7e2ec; }
+.etiqueta { color: #6b7b8c; font-size: 7.5pt; font-weight: bold; text-transform: uppercase; letter-spacing: 1pt; margin: 11pt 0 0 0; page-break-after: avoid; page-break-inside: avoid; }
 .nombre { color: #ffffff; font-size: 24pt; font-weight: bold; line-height: 1.05; margin: 0 0 2pt 0; margin-left: 0; }
 .rotulo { color: #d7e2ec; font-size: 9.5pt; margin: 0; margin-left: 0; }
 .contacto { color: #d7e2ec; font-size: 8.5pt; margin: 3pt 0 0 0; margin-left: 0; padding-left: 0; text-indent: 1.5pt; }
