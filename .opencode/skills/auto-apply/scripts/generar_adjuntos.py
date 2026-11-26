@@ -20,15 +20,31 @@ import markdown
 REPO = Path(__file__).resolve().parents[4]
 DEFAULT_TMP = REPO / "SENSIBLE" / "tmp"
 
+# Estilo editorial sobrio, limitado al subconjunto de CSS2 que respeta el
+# importador HTML de LibreOffice (nada de grid/flex). Los encabezados llevan
+# font-family explícita: sin ella Writer les aplica su serif por defecto.
+# La banda de cabecera es la única tabla del CV. Su fondo se pone con el
+# atributo bgcolor en la plantilla: LibreOffice ignora background-color en td.
+# El blanco del nombre también va en línea para no borrar el título de la carta.
 CSS = """
 @page { size: A4; margin: 1.5cm; }
-body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 10.5pt; color: #111; }
-h1 { font-size: 16pt; margin: 0 0 8pt 0; }
-h2 { font-size: 12pt; margin: 12pt 0 6pt 0; border-bottom: 1px solid #ccc; }
-p, li { line-height: 1.35; margin: 3pt 0; }
-table { border-collapse: collapse; }
+body { font-family: "Liberation Sans", Arial, sans-serif; font-size: 10.5pt; line-height: 1.30; color: #1c2733; }
+h1 { font-family: "Liberation Sans", Arial, sans-serif; font-size: 24pt; line-height: 1.05; color: #243b53; margin: 0 0 2pt 0; margin-left: 0; padding-left: 0; }
+h2 { font-family: "Liberation Sans", Arial, sans-serif; font-size: 10.5pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.8pt; color: #243b53; border-left: 3px solid #2f7d85; padding-left: 6pt; margin: 13pt 0 5pt 0; page-break-after: avoid; page-break-inside: avoid; }
+h3 { font-family: "Liberation Sans", Arial, sans-serif; font-size: 10.5pt; font-weight: bold; color: #243b53; margin: 9pt 0 2pt 0; page-break-after: avoid; page-break-inside: avoid; }
+p { margin: 4pt 0; }
+li { margin: 0 0 2pt 0; page-break-inside: avoid; }
+ul { margin: 3pt 0 6pt 0; padding-left: 13pt; }
+a { color: #2f7d85; text-decoration: none; }
+.luz { color: #d7e2ec; }
+.nombre { color: #ffffff; font-size: 24pt; font-weight: bold; line-height: 1.05; margin: 0 0 2pt 0; margin-left: 0; }
+.rotulo { color: #d7e2ec; font-size: 9.5pt; margin: 0; margin-left: 0; }
+.contacto { color: #d7e2ec; font-size: 8.5pt; margin: 3pt 0 0 0; margin-left: 0; padding-left: 0; text-indent: 1.5pt; }
+strong { color: #1c2733; }
+table { border-collapse: collapse; margin-bottom: 5pt; page-break-inside: avoid; }
+td { padding: 8pt 10pt; vertical-align: top; }
 img { max-width: 100%; }
-code { font-family: "DejaVu Sans Mono", monospace; background: #f4f4f4; }
+code { font-family: "Liberation Mono", monospace; background: #f4f6f8; }
 """
 
 IMG_SRC = re.compile(r'(<img\b[^>]*?\bsrc=["\'])([^"\']+)(["\'])', re.IGNORECASE)

@@ -7,7 +7,7 @@ Repositorio personal de CV/portfolio (David Moreno Bolívar). No es un proyecto 
 
 ## Estructura
 - `sources/curriculum-github.md` — fuente de verdad del CV en formato GitHub (con badges del repo `elarreglador/rotulos`).
-- `sources/curriculum-base.md` — **plantilla del CV**: contenido base y estructura de referencia (cabecera con foto, contacto al final). Es lo que copia y adapta `nueva_candidatura.py` en cada candidatura.
+- `sources/curriculum-base.md` — **plantilla del CV**: contenido base y estructura de referencia (cabecera con foto y contacto integrado; sin sección de contacto al final). Es lo que copia y adapta `nueva_candidatura.py` en cada candidatura.
 - `sources/criterios-busqueda.md` — **criterios permanentes de búsqueda** de ofertas: banda de seniority (`junior,mid`), geografía (Valencia base; Barcelona y Madrid desplazable; resto de España descartado en presencial/híbrido, el remoto admite cualquier sede de España o Europa) y remoto. Interno, no va en el CV. Única fuente de esos tres criterios para la skill `job-search`.
 - `sources/datos-candidatura.md` — **respuestas permanentes a formularios** (experiencia, salario, disponibilidad, permiso de trabajo, idioma). Única fuente de datos para la skill `auto-apply`; un dato ausente no se inventa.
 - `templates/curriculum-odt.odt` — plantilla de referencia histórica (no usada por el flujo actual).

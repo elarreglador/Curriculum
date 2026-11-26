@@ -54,7 +54,7 @@ python3 .opencode/skills/cv-generator/scripts/nueva_candidatura.py "EDICOM"
 
 El script **deja el CV base ya copiado y con su nombre**: el trabajo del agente
 consiste en *adaptar esa copia* (Paso 6), no en redactar el CV desde cero. Así la
-estructura —cabecera con foto, secciones, contacto al final— es idéntica en todas
+estructura —cabecera con foto y contacto, secciones— es idéntica en todas
 las candidaturas y lo único que cambia son las palabras.
 
 Opciones útiles:
@@ -70,8 +70,8 @@ python3 .opencode/skills/cv-generator/scripts/nueva_candidatura.py "EDICOM" --si
 El script **no sobrescribe** ni la foto ni el CV si ya existen: reejecutarlo tras
 retocar el `.md` no tira el trabajo. Tampoco sobrescribe los assets referenciados
 por el CV (iconos de LinkedIn, GitHub, etc.): los copia desde `assets/` si no
-están ya en el directorio de la candidatura, para que las imágenes del bloque
-`Contacto` se rendericen correctamente.
+están ya en el directorio de la candidatura, para que los iconos de la cabecera
+se rendericen correctamente.
 
 ## Flujo de interacción
 
@@ -252,8 +252,8 @@ Reglas del fichero:
    decidió **actualizar** una candidatura existente, omite este paso y edita los
    archivos del directorio ya existente.
 2. **Edita esa copia**, conservando su estructura. La estructura es fija:
-   cabecera con foto, `Perfil Profesional`, `Experiencia Laboral`, `Experiencia
-   Anterior`, `Proyecto Destacado`, `Tecnologías`, `Formación`, `Contacto` al final.
+   cabecera con foto y contacto, `Perfil Profesional`, `Experiencia Laboral`,
+   `Experiencia Anterior`, `Proyecto Destacado`, `Tecnologías` y `Formación`.
    Cambia el contenido, no el esqueleto.
 3. Adapta el texto según la empresa y el puesto:
    - **Tagline de la cabecera** (`<strong>` bajo el nombre): el rótulo con el que
@@ -373,9 +373,9 @@ trabajo/
    aparece ahí, no va. Un dato que no se ha podido verificar se escribe como
    `No consta`, nunca estimado.
 9. **La estructura del CV es fija.** Se adapta el texto de
-   `sources/curriculum-base.md`, no se rehace el esqueleto. En particular, el
-    `Contacto` va **al final**, no al principio, y la cabecera conserva su tabla
-    de dos columnas con la foto.
+   `sources/curriculum-base.md`, no se rehace el esqueleto. El contacto va en la
+   **cabecera**, no como sección final, y se conserva la tabla de dos columnas
+   con la foto.
 10. **Solo Markdown y assets referenciados:** la skill genera archivos `.md`
     (info.md, curriculum-*.md, carta-*.md), `pin.png` y las imágenes referenciadas
     por el CV (iconos de contacto). No generar .odt ni .pdf.
@@ -402,8 +402,9 @@ Skill:
 ## Ejemplos de referencia
 
 - **Formato del CV:** `output/20260929-achm-hotels (Grand Hotel Centenari)/`. Cabecera con foto, contacto al
-  final, `Experiencia Anterior` comprimida, proyecto destacado con la cadena
-  técnica. Úsala como referencia de estructura y de encaje.
+  final (estructura anterior), `Experiencia Anterior` comprimida, proyecto
+  destacado con la cadena técnica. Úsala como referencia de encaje; el CV actual
+  lleva el contacto en la cabecera.
 - **Tono de la carta:** `output/20260929-achm-hotels (Grand Hotel Centenari)`. Corta, con
   encabezados en mayúsculas y cifras verificables. Úsala cuando no haya una
   oferta concreta de la que tirar.

@@ -7,8 +7,8 @@ Repositorio personal de CV y portfolio de David Moreno Bolívar.
 - [`sources/`](sources/) — Fuentes de contenido base (editar aquí)
   - `curriculum-github.md` — CV en formato Markdown (GitHub), con badges y secciones desplegables.
   - `curriculum-base.md` — **Plantilla del CV**: contenido base y estructura de
-    referencia (cabecera con foto, contacto al final). Es lo que se copia y adapta
-    en cada candidatura.
+    referencia (cabecera con foto y contacto, sin sección final de contacto). Es
+    lo que se copia y adapta en cada candidatura.
   - `criterios-busqueda.md` — **Criterios permanentes de búsqueda** de ofertas
     (banda de seniority, geografía, remoto). Interno; no va en el CV. El resto
     de España se descarta en presencial/híbrido; el remoto admite cualquier

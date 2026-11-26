@@ -309,6 +309,21 @@ la oferta**: solo se anota lo que no encaja y se sigue con el envío.
 3. Si el PDF no pasa la verificación o falta la foto, registra `error` y pasa a
    la siguiente oferta. Nunca adjuntes un `.md`.
 
+   Para revisar el aspecto sin reescribir candidaturas ya enviadas: copia el
+   `.md` y sus imágenes a `SENSIBLE/tmp/vista-previa/`, genera allí con
+   `--verificar` y `--tmp-dir`, y renderiza con `pdftoppm -r 100 -png`. La CSS es
+   compartida con la carta, así que un cambio de estilo afecta a ambos adjuntos.
+   La banda oscura de la cabecera depende de los atributos `bgcolor` y de los
+   colores en línea del `<h1>` y del rótulo: no los elimines al adaptar el CV.
+   Nombre, rótulo y contacto son tres `<p>` con clase (`.nombre`, `.rotulo`,
+   `.contacto`) para que Writer les dé el mismo margen izquierdo. Los iconos van
+   en `.nombre` y son `*-white.png` (los originales no se ven sobre el azul).
+   `elarreglador.eu` lleva `class="luz"`: es la única forma de teñir un `<a>`
+   sobre la banda, porque el importador ignora `style`, `table a` y `<font>`.
+   `.contacto` lleva `text-indent: 1.5pt` (2 px a 100 dpi) para alinear su
+   primera línea con el nombre; `padding-left` no lo respeta Writer. El CV no
+   tiene sección `Contacto`: los datos van en la cabecera.
+
 ### Paso 7 — Rellenar el formulario
 
 1. Usa `browser_fill_form` para los campos de texto y `browser_type` cuando el
