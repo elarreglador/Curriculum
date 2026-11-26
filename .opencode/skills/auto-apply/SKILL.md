@@ -304,17 +304,21 @@ la oferta**: solo se anota lo que no encaja y se sigue con el envío.
 ### Paso 6 — Generar los adjuntos
 
 1. Ejecuta `generar_adjuntos.py` sobre `curriculum-EMPRESA.md` y
-   `carta-EMPRESA.md` con `--verificar`.
+   `carta-EMPRESA.md` con `--verificar`. El script valida antes la estructura de
+   los `curriculum-*.md`: exige `bgcolor`, las clases `.nombre`, `.rotulo`,
+   `.contacto`, `.luz` y `.etiqueta`, y que existan las imágenes referenciadas.
+   Nunca valida el texto redactable, así que el rótulo de la cabecera se puede
+   adaptar libremente. La carta no se valida.
 2. Genera DOCX solo si el formulario lo pide expresamente; si admite PDF, PDF.
-3. Si el PDF no pasa la verificación o falta la foto, registra `error` y pasa a
-   la siguiente oferta. Nunca adjuntes un `.md`.
+3. Si la validación o la verificación del PDF falla, o falta la foto, registra
+   `error` y pasa a la siguiente oferta. Nunca adjuntes un `.md`.
 
    Para revisar el aspecto sin reescribir candidaturas ya enviadas: copia el
    `.md` y sus imágenes a `SENSIBLE/tmp/vista-previa/`, genera allí con
    `--verificar` y `--tmp-dir`, y renderiza con `pdftoppm -r 100 -png`. La CSS es
    compartida con la carta, así que un cambio de estilo afecta a ambos adjuntos.
-   La banda oscura de la cabecera depende de los atributos `bgcolor` y de los
-   colores en línea del `<h1>` y del rótulo: no los elimines al adaptar el CV.
+   La banda oscura de la cabecera depende del atributo `bgcolor` y de las clases
+   `.nombre` y `.rotulo`: no las elimines al adaptar el CV.
    Nombre, rótulo y contacto son tres `<p>` con clase (`.nombre`, `.rotulo`,
    `.contacto`) para que Writer les dé el mismo margen izquierdo. Los iconos van
    en `.nombre` y son `*-white.png` (los originales no se ven sobre el azul).
@@ -324,7 +328,7 @@ la oferta**: solo se anota lo que no encaja y se sigue con el envío.
    primera línea con el nombre; `padding-left` no lo respeta Writer. El CV no
    tiene sección `Contacto`: los datos van en la cabecera. Cada sección se marca
    solo con un `<p class="etiqueta">` gris (PERFIL, EXPERIENCIA, PROYECTOS
-   DESTACADOS, STACK, FORMACION, INFORMACIÓN ADICIONAL); no hay un segundo título
+   DESTACADOS, STACK, FORMACIÓN, INFORMACIÓN ADICIONAL); no hay un segundo título
    azul. Los puestos van en `h3` a 10,5 pt. Los enlaces de texto van en cursiva
    mediante `class="enlace"`; los de la cabecera usan `.luz`, incluido el email
    como `<a href="mailto:…" class="luz">`. En el cuerpo los corchetes van fuera

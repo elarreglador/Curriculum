@@ -3,6 +3,8 @@
 
 LibreOffice interpreta un .md como texto plano, así que el PDF se genera desde
 un HTML temporal. Las imágenes relativas se reescriben como file:// absolutos.
+Los curriculum-*.md se validan antes de convertir: se comprueban las clases y
+atributos que sostiene la CSS, nunca el texto redactable; la carta se excluye.
 """
 
 from __future__ import annotations
@@ -54,6 +56,66 @@ code { font-family: "Liberation Mono", monospace; background: #f4f6f8; }
 
 IMG_SRC = re.compile(r'(<img\b[^>]*?\bsrc=["\'])([^"\']+)(["\'])', re.IGNORECASE)
 MARKDOWN_LEFTovers = re.compile(r"(^\s*#{1,6}\s|\*\*|^\s*---\s*$)", re.MULTILINE)
+ANCHOR = re.compile(r"<a\b([^>]*)>(.*?)</a>", re.IGNORECASE | re.DOTALL)
+LIST_ITEM = re.compile(r"<li\b([^>]*)>(.*?)</li>", re.IGNORECASE | re.DOTALL)
+CLASS_ATTR = re.compile(r'class="([^"]*)"', re.IGNORECASE)
+ETIQUETAS = (
+    "PERFIL",
+    "EXPERIENCIA",
+    "PROYECTOS DESTACADOS",
+    "STACK",
+    "FORMACIÓN",
+    "INFORMACIÓN ADICIONAL",
+)
+
+
+def validar_estructura(source: Path, text: str) -> tuple[list[str], list[str]]:
+    """Comprueba la estructura del CV, nunca su contenido redactable.
+
+    Los errores impiden la conversión; las advertencias se informan pero no
+    bloquean. El rótulo de la cabecera y el resto del texto son libres: solo se
+    exige que conserven las clases y atributos que sostiene la CSS.
+    """
+
+    errores: list[str] = []
+    advertencias: list[str] = []
+
+    if 'bgcolor="#243b53"' not in text.lower():
+        errores.append("falta bgcolor=\"#243b53\" en la tabla de la cabecera")
+
+    for clase in ("nombre", "rotulo", "contacto", "luz", "etiqueta"):
+        patron = rf'class="[^"]*\b{clase}\b[^"]*"'
+        if not re.search(patron, text, re.IGNORECASE):
+            errores.append(f"falta la clase .{clase}")
+
+    for etiqueta in ETIQUETAS:
+        if etiqueta.lower() not in text.lower():
+            advertencias.append(f"falta la etiqueta {etiqueta}")
+
+    for match in IMG_SRC.finditer(text):
+        src = match.group(2)
+        if src.startswith(("http://", "https://", "data:", "file://")):
+            continue
+        if not (source.parent / src).is_file():
+            errores.append(f"falta la imagen referenciada {src}")
+
+    for match in ANCHOR.finditer(text):
+        attrs, inner = match.group(1), match.group(2)
+        if "<img" in inner.lower():
+            continue
+        clase = CLASS_ATTR.search(attrs)
+        clases = set(clase.group(1).split()) if clase else set()
+        if not clases.intersection({"enlace", "luz"}):
+            advertencias.append(
+                f"enlace de texto sin clase .enlace/.luz: {inner.strip()[:40]!r}"
+            )
+
+    for match in LIST_ITEM.finditer(text):
+        attrs, inner = match.group(1), match.group(2)
+        if re.search(r"<a\b", inner, re.IGNORECASE) and "margin-left: 4pt" not in attrs:
+            advertencias.append("viñeta con enlace sin compensación de sangría")
+
+    return errores, advertencias
 
 
 def absolute_images(html: str, source_dir: Path) -> str:
@@ -158,12 +220,27 @@ def main() -> int:
             source = source.resolve()
             if not source.is_file():
                 raise FileNotFoundError(source)
+            estructura: dict[str, object] | None = None
+            if source.name.lower().startswith("curriculum-"):
+                errores, advertencias = validar_estructura(
+                    source, source.read_text(encoding="utf-8")
+                )
+                if errores:
+                    raise RuntimeError(
+                        "Estructura de CV no válida: " + "; ".join(errores)
+                    )
+                estructura = {
+                    "estado": "advertencias" if advertencias else "correcto",
+                    "advertencias": advertencias,
+                }
             html = build_html(source, tmp_dir)
             files = convert(html, source.parent, tmp_dir, formats)
             entry: dict[str, object] = {
                 "origen": str(source),
                 "generados": [str(path) for path in files],
             }
+            if estructura is not None:
+                entry["estructura"] = estructura
             if args.verificar:
                 entry["verificacion"] = verify_pdf(
                     next(path for path in files if path.suffix == ".pdf")
