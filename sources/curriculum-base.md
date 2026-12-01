@@ -71,7 +71,7 @@ Trabajo de extremo a extremo en software embebido y firmware sobre ESP32 con C/C
 - Hardware Hacking Bootcamp (2025) — [<a href="https://github.com/elarreglador/Curriculum/blob/main/certificados/Hardware_hacking_2025dic.pdf" class="enlace">certificado</a>] [<a href="https://hardwarehacking.es/validate/?formacion=Bootcamp_Madrid_2025_12_06&dni=52659548J&codigo=0339d86bd6bf11f094e2a0a4c54671c903cd5a9fd6bf11f08946a0a4c54671c9" class="enlace">verificación</a>]
 - Hardware Hacking desde 0: Pirate Bus (2026) — [<a href="https://github.com/elarreglador/Curriculum/blob/main/certificados/Hardware_hacking_2026ener.pdf" class="enlace">certificado</a>] [<a href="https://hardwarehacking.es/validate/?formacion=Hardware_Hacking_Bus_Piratev6_2026_01_24&dni=52659548J&codigo=8780bbaafb6811f083d2a0a4c54671c6879b1b34fb6811f0a38ba0a4c54671c6" class="enlace">verificación</a>]
 - OpenCode: Guía completa para desarrolladores de software (devTalles, 2026) — [<a href="https://github.com/elarreglador/Curriculum/blob/main/certificados/dev-talles_OpenCode.jpg" class="enlace">certificado</a>] [<a href="https://cursos.devtalles.com/certificates/mdrqa02m1f" class="enlace">verificación</a>]
-- Flutter – De cero a experto (50 h) y REST API con NodeJS y AdonisJS (2024)
+- Flutter – De cero a experto (50 h) y REST API con NodeJS y AdonisJS — [<a href="https://github.com/elarreglador/Curriculum/blob/main/certificados/dev-talles_Flutter.jpg" class="enlace">certificado</a>] [<a href="https://cursos.devtalles.com/certificates/41tdnhukob" class="enlace">verificación</a>]
 
 Inglés B1.
 
