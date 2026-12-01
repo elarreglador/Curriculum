@@ -17,7 +17,7 @@ debe preguntar):
 
 - **Nombre de la empresa** (obligatorio)
 - **Detalles del puesto** (opcional, pero recomendado)
-- **Link a la oferta** (opcional)
+- **Link a la oferta** (recomendado: se usa para detectar el idioma del primer párrafo y escribir CV y carta en ese idioma; castellano por defecto)
 
 ## Convención de salida
 
@@ -147,7 +147,16 @@ Si no hay link ni detalles, pregunta:
 
 Con esto se tiene todo lo necesario para el Paso 5.
 
-### Paso 4b — Revisar directorio `output`
+### Paso 4b — Detectar el idioma de la oferta
+
+Antes de escribir nada, lee el **primer párrafo de la oferta** (del `webfetch` o de los detalles del usuario) e infiere su idioma:
+
+- Si el primer párrafo está en **inglés** → el CV y la carta se escriben en inglés.
+- En cualquier otro caso (castellano, o sin poder determinar) → se escriben en castellano (por defecto).
+
+Anota el idioma detectado en `info.md` (Paso 5), campo `Idioma`, con fuente: primer párrafo de la oferta. Ese idioma es el que usará el Paso 6 para el CV y el Paso 7 para la carta.
+
+### Paso 4c — Revisar directorio `output`
 
 Antes de redactar nada, comprueba si ya existe una candidatura para la misma
 empresa (y, si se conoce, para el mismo puesto):
@@ -191,6 +200,7 @@ Estructura:
 
 - **Fecha:** YYYY-MM-DD
 - **Puesto:** [nombre del puesto]
+- **Idioma:** [castellano | inglés — detectado del primer párrafo de la oferta; castellano por defecto]
 - **Link de la oferta:** [url | no facilitado]
 
 ## Empresa
@@ -229,7 +239,7 @@ De dónde sale cada bloque:
 
 - **Empresa:** salida de `company_research.py` (`--section identity`,
   `--section financials`, `--section registry`) más lo que devuelva `websearch`.
-- **Oferta:** el `webfetch` del enlace, o lo que cuenta el usuario.
+- **Oferta:** el `webfetch` del enlace, o lo que cuenta el usuario. Del primer párrafo se infiere el **idioma** (castellano por defecto, inglés si la oferta está en inglés) y se registra en el campo `Idioma` de `info.md`.
 - **Fuentes:** la URL de cada dato. La oferta va siempre; el resto, solo lo que
   se haya citado de forma verificable.
 
@@ -246,7 +256,7 @@ Reglas del fichero:
 
 ### Paso 6 — Generar CV adaptado
 
-1. Si en el Paso 4b se decidió **crear nueva**, crea el directorio con
+1. Si en el Paso 4c se decidió **crear nueva**, crea el directorio con
    `nueva_candidatura.py` (ver "Convención de salida"). Ya deja `pin.png` y una
    copia de `sources/curriculum-base.md` como `curriculum-EMPRESA.md`. Si se
    decidió **actualizar** una candidatura existente, omite este paso y edita los
@@ -256,7 +266,12 @@ Reglas del fichero:
    PERFIL, EXPERIENCIA (con `Experiencia Anterior` como subbloque),
    PROYECTOS DESTACADOS, STACK, FORMACION e INFORMACIÓN ADICIONAL. No añadas
    títulos `##`: el rótulo gris ya es el encabezado de la sección.
-3. Adapta el texto según la empresa y el puesto:
+3. **Idioma del CV:** escribe todo el texto en el idioma registrado en
+   `info.md`, campo `Idioma` (castellano por defecto, inglés si la oferta está
+   en inglés). Mantén la estructura y los rótulos de sección; traduce/adapta el
+   contenido de `sources/curriculum-base.md` a ese idioma sin añadir tecnologías,
+   certificaciones ni responsabilidades que no estén en la base.
+4. Adapta el texto según la empresa y el puesto:
    - **Tagline de la cabecera** (`<strong>` bajo el nombre): el rótulo con el que
      te presentas. Ajusta el énfasis según el sector.
    - **Perfil profesional:** cuenta el eje que conecta tu trayectoria con el
@@ -294,6 +309,11 @@ cambias algo de ahí, conserva los píxeles.
 ### Paso 7 — Generar carta de presentación
 
 Genera `carta-EMPRESA.md` con **tono formal** (estándar en el mercado español).
+
+**Idioma de la carta:** escribe la carta en el mismo idioma del CV, es decir, el
+registrado en `info.md`, campo `Idioma` (castellano por defecto, inglés si la
+oferta está en inglés). La estructura es idéntica, solo cambia el idioma del
+texto.
 
 Estructura probada (ver `output/20260929-wecity/carta-WECITY.md`):
 
@@ -369,7 +389,9 @@ trabajo/
 2. **Tono formal** en la carta de presentación (estándar en España)
 3. **Adapta, no inventes:** usa solo la información de
    `sources/curriculum-base.md` como base
-4. **Idioma:** castellano para CVs y cartas
+4. **Idioma:** el de la oferta, detectado del primer párrafo (castellano por
+   defecto, inglés si la oferta está en inglés). Se registra en `info.md`,
+   campo `Idioma`. Specs y commits se mantienen en castellano.
 6. **Output:** todo en `output/YYYYMMDD-nombreempresa/`, que **está ignorado por git** y permanece solo en local. No hacer commit sin que el usuario lo pida expresamente.
 7. **Nada de separadores `---`** en el Markdown del CV: se renderizan como
    doble línea. Las cabeceras `##` ya delimitan las secciones.
@@ -394,13 +416,16 @@ Skill:
   1. ¿Tienes detalles del puesto? ¿Link a la oferta?
   2. [Busca info de Inditex en web]
   3. Confirma: "He encontrado Inditex, sector retail/textil, ¿es correcto?"
-  4. [Si hay link, webfetch; si no, pregunta detalles]
+  4. [Si hay link, webfetch; si no, pregunta detalles] → detecta el idioma del
+     primer párrafo de la oferta (inglés o castellano por defecto)
   4b. revisar_output.py "Inditex" --puesto "..."  ->  detecta candidaturas previas
   5. nueva_candidatura.py "Inditex"  ->  output/20260930-inditex/
                                       (copia pin.png y curriculum-base.md)
-  6. Escribe output/20260930-inditex/info.md (empresa + oferta + fuentes)
-  7. Edita output/20260930-inditex/curriculum-INDITEX.md (adapta, no reescribir)
-  8. Escribe output/20260930-inditex/carta-INDITEX.md
+  6. Escribe output/20260930-inditex/info.md (empresa + oferta + fuentes +
+     Idioma: castellano/inglés)
+  7. Edita output/20260930-inditex/curriculum-INDITEX.md (adapta, no reescribir,
+     en el idioma de info.md)
+  8. Escribe output/20260930-inditex/carta-INDITEX.md (mismo idioma que el CV)
   9. Confirma archivos generados
 ```
 
