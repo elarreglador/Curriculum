@@ -26,6 +26,12 @@ Repositorio personal de CV y portfolio de David Moreno Bolívar.
   (`ofertas/YYYYMMDD/lista-HHMM.md`) y el informe diario de envíos
   (`ofertas/YYYYMMDD/postulacion-HHMM.md`). `ofertas/envios.json` es el índice de
   candidaturas ya enviadas. **Ignorado por git:** permanece solo en local.
+- [`convocatorias/`](convocatorias/) — Convocatorias de personal del CSIC, separadas
+  de las ofertas de empresas: `convocatorias/csic/index.json` (veredicto, grupo,
+  ubicación y aviso por ID), `fichas/<id>.md` (una ficha por convocatoria, con
+  extracto del PDF), `pdfs/` y un informe por ejecución en
+  `convocatorias/csic/YYYYMMDD/csic-HHMM.md`. **Ignorado por git.** Lo gestiona la
+  skill `csic-convocatorias` (spec 10).
 - [`SENSIBLE/`](SENSIBLE/) — Perfil persistente del navegador y temporales de
   conversión. **Ignorado por git.**
 - [`archive/`](archive/) — Documentos anteriores a 2026
@@ -107,6 +113,30 @@ y prioriza al menos 15 candidaturas por ejecución, ordenadas por encaje con pis
 ofertas. No hay tope diario. Toda respuesta procede de `sources/datos-candidatura.md`;
 lo preguntado, lo entregado y los desajustes se conservan en
 `output/YYYYMMDD-nombreempresa/envio-EMPRESA.md`.
+
+## Buscar convocatorias del CSIC
+
+```bash
+C=.opencode/skills/csic-convocatorias/scripts
+
+# 1. Listar e hidratar las nuevas (ventana de 30 días por defecto)
+python3 $C/convocatorias.py listar --dias 30 --formato tabla
+python3 $C/convocatorias.py hidratar --dias 30
+
+# 2. Revisar y anotar el veredicto (el agente aplica Valencia + grupo)
+python3 $C/convocatorias.py pendientes --formato tabla
+python3 $C/convocatorias.py veredicto 38247 --estado dudosa \
+  --motivo "multidestino; revisar Anexo I" --grupo "M2 (A2)" --ubicacion "sin concretar"
+
+# 3. Avisar por Telegram (válidas y dudosas) y generar el informe
+python3 $C/convocatorias.py notificar 38247 --sonda   # prueba sin enviar
+python3 $C/convocatorias.py informe
+```
+
+Cada convocatoria se guarda una sola vez en `convocatorias/csic/fichas/<id>.md`: no
+se vuelve a descargar salvo `--refrescar`. El script no decide: calcula señales de
+Valencia, grupo y encaje; el agente escribe el veredicto final. Lanzador diario:
+`$C/buscar-csic-diario.sh` (`--dry-run` para ensayo; el cron no está instalado).
 
 ## Perfil
 

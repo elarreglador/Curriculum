@@ -1,0 +1,58 @@
+# Terminos que cuentan como senal de «Valencia (provincia)».
+#
+# Una linea por termino, sin importar mayusculas ni acentos.
+# Este fichero NO decide: solo marca la convocatoria para que el agente
+# verifique el destino leyendo la ficha y el extracto del PDF.
+# «comunidad valenciana» o «valenciana» incluyen Alicante y Castellon:
+# el agente debe confirmar que el destino concreto esta en la provincia
+# de Valencia. Anada o quite lineas segun haga falta.
+
+# Provincia y ciudad
+# (los terminos generales «valencia», «provincia de valencia»,
+# «comunidad valenciana» y «valenciana» ya los anade el script)
+
+# Municipios donde hay centros del CSIC o sedes habituales
+burjassot
+paterna
+moncada
+sagunto
+sagunt
+gandia
+alzira
+xativa
+torrent
+mislata
+quart de poblet
+manises
+alaquas
+catarroja
+sueca
+cullera
+requena
+ontinyent
+lliria
+betera
+la eliana
+rocafort
+godella
+massamagrell
+pucol
+
+# Centros del CSIC en la provincia de Valencia
+instituto de agroquimica y tecnologia de alimentos
+iata
+instituto de biomedicina de valencia
+ibv
+instituto de fisica corpuscular
+ific
+instituto de tecnologia quimica
+itq
+instituto de biologia molecular y celular de plantas
+ibmcp
+ingenio
+instituto de gestion de la innovacion y del conocimiento
+centro de investigaciones sobre desertificacion
+cide
+instituto de historia de la medicina y de la ciencia
+centro oceanografico de valencia
+delegacion del csic en la comunidad valenciana

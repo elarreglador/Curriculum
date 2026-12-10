@@ -15,6 +15,7 @@ Repositorio personal de CV/portfolio (David Moreno Bolívar). No es un proyecto 
 - `ofertas/YYYYMMDD/lista-HHMM.md` — listas de ofertas encontradas por encaje (`pin` de fecha + hora para permitir varias búsquedas el mismo día). **Ignorado por git**: guarda qué había disponible cada día. Lo redacta la skill `job-search`.
 - `ofertas/YYYYMMDD/postulacion-HHMM.md` — informe diario de envíos: seleccionadas, enviadas, bloqueadas y descartadas. Lo redacta la skill `auto-apply`.
 - `ofertas/envios.json` — índice local de envíos por URL (o empresa + puesto). **Ignorado por git**: evita repetir candidaturas. No hay tope diario.
+- `convocatorias/csic/` — convocatorias de personal del CSIC: `index.json` (veredicto, grupo, ubicación y aviso por convocatoria), `fichas/<id>.md` (una ficha por convocatoria, con extracto del PDF), `pdfs/` y los informes `YYYYMMDD/csic-HHMM.md`. **Ignorado por git**, separado de las ofertas de empresas. Lo gestiona la skill `csic-convocatorias`.
 - `assets/pin.png` — foto de la cabecera del CV; `assets/foto.jpg`, `assets/foto2.jpeg` — alternativas.
 - `SENSIBLE/` — perfil persistente del navegador (`playwright-profile/`) y temporales de conversión. **Ignorado por git**: nunca contiene credenciales en texto ni se documenta su contenido.
 - `specs/NN-slug.md` — especificaciones con metadatos (Estado, Depende de, Fecha, Objetivo). Flujo: `spec` → `spec-impl`.
@@ -47,6 +48,15 @@ Repositorio personal de CV/portfolio (David Moreno Bolívar). No es un proyecto 
 - El lanzador es `.opencode/skills/auto-apply/scripts/postular-diario.sh`: ejecuta `opencode run --auto`, redirige a `postulacion-HHMM.log` y avisa por Telegram al **inicio** (fecha, modo y log) y al **fin** (duración, envíos registrados hoy, log y código de salida si falló). La línea de crontab (`0 9 * * * …`) está documentada en la skill, **no instalada**.
 - Pruebas: `postular-diario.sh --dry-run` recorre el flujo sin pulsar «Enviar». Ningún registro queda con estado `enviada` en una prueba; los avisos de inicio y fin del lote sí llegan, marcados como `--dry-run`.
 - Skill: `.opencode/skills/auto-apply/` (ver spec 08)
+
+## Convocatorias del CSIC
+- **Estándar:** la skill `csic-convocatorias` (spec 10) revisa `https://sede.csic.gob.es/tramites/convocatorias-de-personal` y guarda el resultado en `convocatorias/csic/`: `index.json` (veredicto, grupo, ubicación, motivo y `notificada` por ID), `fichas/<id>.md` (una ficha por convocatoria, con extracto del PDF) y un informe por ejecución en `convocatorias/csic/YYYYMMDD/csic-HHMM.md`. No se mezcla con `ofertas/`.
+- Reparto de responsabilidades: `convocatorias.py` recoge el listado paginado, hidrata cada ficha (HTML + PDF de la convocatoria), deduplica por ID y calcula señales heurísticas (Valencia, grupos, equivalencia del Convenio Único `M1`–`M3`/`E1`–`E2`, encaje 0-100). El agente decide el veredicto final: `valida`, `dudosa` o `descartada`.
+- **Filtro final:** solo provincia de Valencia (fuera → descartada; sin destino o multidestino sin concretar → dudosa, salvo que un anexo incluya un destino de Valencia). Grupo válido: B, C1, Técnico Superior, Titulado Superior de Actividades Técnicas y Profesionales o equivalente C1/B del Convenio Único (`M3`). Se descarta lo exclusivo de Doctorado, A1/A2 (`M1`/`M2`) o C2/E (`E1`/`E2`), **salvo** que haya varias plazas y al menos una cumpla. Si el dato no consta: `No consta`, nunca estimado.
+- **Avisos por Telegram:** cada convocatoria nueva con veredicto `valida` o `dudosa` se envía al chat configurado en `SENSIBLE/telegram-postulacion.env` mediante `notificar_telegram.py convocatoria` (spec 09). Las descartadas no avisan. El índice evita duplicados; si el envío falla, se reintenta en la siguiente pasada.
+- Comandos: `convocatorias.py listar|hidratar|pendientes|veredicto|notificar|marcar-notificada|pdf|informe|estado|ver`.
+- Lanzador: `.opencode/skills/csic-convocatorias/scripts/buscar-csic-diario.sh` (`--dry-run` para ensayo). La línea de cron está instalada en la crontab del usuario: `0 19 * * 1,4 …` (lunes y jueves a las 19:00).
+- Skill: `.opencode/skills/csic-convocatorias/` (ver spec 10)
 
 ## Git
 - Repositorio git inicializado. Remote: `https://github.com/elarreglador/Curriculum`.

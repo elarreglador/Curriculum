@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Aviso por Telegram de candidaturas, cuentas y del lote diario.
+"""Aviso por Telegram de candidaturas, cuentas, convocatorias y del lote diario.
 
 Envía un resumen breve a través de la API pública de Telegram con el bot de
 D-Lab. El token se lee en tiempo de ejecución del entorno o del fichero
@@ -9,8 +9,9 @@ fichero local SENSIBLE/telegram-postulacion.env (opción --destino-env) y, como
 último recurso, el chat de D-Lab. Así las alertas del clúster no se mudan.
 
 Es un efecto secundario best-effort: nunca impide continuar el lote de
-postulación. Toda respuesta, incluidos los fallos, se imprime como JSON.
-Los mensajes de cuenta no incluyen nunca credenciales.
+postulación ni la revisión de convocatorias. Toda respuesta, incluidos los
+fallos, se imprime como JSON. Los mensajes de cuenta no incluyen nunca
+credenciales.
 """
 
 from __future__ import annotations
@@ -104,6 +105,53 @@ def formatear_mensaje_cuenta(datos: argparse.Namespace) -> str:
     return truncar("\n".join(lineas))
 
 
+def formatear_mensaje_convocatoria(datos: argparse.Namespace) -> str:
+    """Aviso de una convocatoria nueva del CSIC, válida o dudosa."""
+    cabecera = (
+        "🟡 Convocatoria CSIC dudosa"
+        if datos.veredicto == "dudosa"
+        else "📢 Nueva convocatoria CSIC válida"
+    )
+    lineas = [cabecera, datos.titulo]
+    if datos.ref and f"Ref.{datos.ref}" not in datos.titulo and f"Ref. {datos.ref}" not in datos.titulo:
+        lineas.append(f"Referencia: {datos.ref}")
+
+    resumen = " · ".join(
+        parte
+        for parte in (
+            datos.tipo,
+            datos.subtipo,
+            f"{datos.plazas} plazas" if datos.plazas else "",
+        )
+        if parte
+    )
+    if resumen:
+        lineas.append(resumen)
+    if datos.grupo or datos.ubicacion:
+        lineas.append(
+            " · ".join(
+                parte
+                for parte in (
+                    f"Grupo: {datos.grupo}" if datos.grupo else "",
+                    f"Ubicación: {datos.ubicacion}" if datos.ubicacion else "",
+                )
+                if parte
+            )
+        )
+    if datos.veredicto == "dudosa" and datos.motivo:
+        lineas.append(f"Motivo: {datos.motivo}")
+    fechas = []
+    if datos.publicada:
+        fechas.append(f"Publicada {datos.publicada}")
+    if datos.plazo:
+        fechas.append(f"Plazo: {datos.plazo}")
+    if fechas:
+        lineas.append(" · ".join(fechas))
+    if datos.url:
+        lineas.append(f"🔗 {datos.url}")
+    return truncar("\n".join(lineas))
+
+
 def formatear_duracion(segundos: int) -> str:
     """Duración legible del lote; los segundos llegan como entero del lanzador."""
     segundos = max(0, segundos)
@@ -119,7 +167,8 @@ def formatear_duracion(segundos: int) -> str:
 def formatear_mensaje_lote(datos: argparse.Namespace) -> str:
     """Aviso de inicio o fin de la rutina; el modo seco queda siempre marcado."""
     modo = "--dry-run (modo seco, sin envíos reales)" if datos.modo == "dry-run" else "normal"
-    titulo = "🚀 Postulación diaria iniciada" if datos.estado == "inicio" else "✅ Postulación diaria terminada"
+    rutina = getattr(datos, "rutina", "") or "Postulación diaria"
+    titulo = f"🚀 {rutina} iniciada" if datos.estado == "inicio" else f"✅ {rutina} terminada"
     lineas = [f"{titulo} — {datos.fecha}", f"Modo: {modo}"]
     if datos.codigo:
         lineas.append(f"Resultado: error (código {datos.codigo})")
@@ -127,6 +176,8 @@ def formatear_mensaje_lote(datos: argparse.Namespace) -> str:
         lineas.append(f"Duración: {formatear_duracion(datos.duracion)}")
         if datos.enviadas:
             lineas.append(f"Envíos registrados hoy: {datos.enviadas}")
+        if getattr(datos, "resumen", ""):
+            lineas.append(f"Resumen: {datos.resumen}")
     if datos.log:
         lineas.append(f"Log: {datos.log}")
     return truncar("\n".join(lineas))
@@ -188,8 +239,10 @@ def main() -> int:
     lote.add_argument("--estado", required=True, choices=["inicio", "fin"])
     lote.add_argument("--fecha", required=True, help="ISO 8601; inicio o fin del lote")
     lote.add_argument("--modo", default="normal", choices=["normal", "dry-run"])
+    lote.add_argument("--rutina", default="Postulación diaria", help="nombre de la rutina en la cabecera")
     lote.add_argument("--duracion", type=int, default=0, help="segundos; solo en el aviso de fin")
     lote.add_argument("--enviadas", default="", help="envíos registrados hoy; solo en el aviso de fin")
+    lote.add_argument("--resumen", default="", help="línea libre de resumen; solo en el aviso de fin")
     lote.add_argument("--log", default="", help="ruta del log de la ejecución")
     lote.add_argument("--codigo", type=int, default=0, help="código de salida del lanzador; 0 si terminó bien")
     lote.add_argument("--env", type=Path, default=argparse.SUPPRESS)
@@ -210,11 +263,32 @@ def main() -> int:
     cuenta.add_argument("--destino-env", type=Path, default=argparse.SUPPRESS)
     cuenta.add_argument("--sonda", action="store_true", default=argparse.SUPPRESS)
 
+    convocatoria = subparsers.add_parser(
+        "convocatoria", help="aviso de una convocatoria nueva del CSIC (válida o dudosa)"
+    )
+    convocatoria.add_argument("--titulo", required=True)
+    convocatoria.add_argument("--ref", default="")
+    convocatoria.add_argument("--url", default="")
+    convocatoria.add_argument("--veredicto", required=True, choices=["valida", "dudosa"])
+    convocatoria.add_argument("--motivo", default="")
+    convocatoria.add_argument("--tipo", default="")
+    convocatoria.add_argument("--subtipo", default="")
+    convocatoria.add_argument("--plazas", default="")
+    convocatoria.add_argument("--grupo", default="")
+    convocatoria.add_argument("--ubicacion", default="")
+    convocatoria.add_argument("--publicada", default="")
+    convocatoria.add_argument("--plazo", default="")
+    convocatoria.add_argument("--env", type=Path, default=argparse.SUPPRESS)
+    convocatoria.add_argument("--destino-env", type=Path, default=argparse.SUPPRESS)
+    convocatoria.add_argument("--sonda", action="store_true", default=argparse.SUPPRESS)
+
     args = parser.parse_args()
     if args.command == "cuenta":
         texto = formatear_mensaje_cuenta(args)
     elif args.command == "lote":
         texto = formatear_mensaje_lote(args)
+    elif args.command == "convocatoria":
+        texto = formatear_mensaje_convocatoria(args)
     else:
         texto = formatear_mensaje(args)
     if args.sonda:
