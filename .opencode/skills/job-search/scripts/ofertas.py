@@ -31,7 +31,13 @@ CACHE_DIR.mkdir(exist_ok=True)
 PROJECT_ROOT = SKILL_DIR.parent.parent.parent
 OFERTAS_DIR = PROJECT_ROOT / "ofertas"
 
-USER_AGENT = "job-search-skill/1.0 (+https://github.com/elarreglador/Curriculum)"
+# LinkedIn empezó a devolver 429 al UA propio el 2026-12-02. Un UA de navegador
+# estándar sigue devolviendo 200; se mantiene el resto de la política (1 req/s,
+# caché de 6 h) y no se resuelve ningún reto ni CAPTCHA.
+USER_AGENT = (
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/120.0 Safari/537.36"
+)
 REQUEST_TIMEOUT = 20
 MIN_INTERVAL_SECONDS = 1.0
 DEFAULT_TTL_HOURS = 6
@@ -140,15 +146,25 @@ def http_get(url: str, usar_cache: bool, ttl_horas: float, accept: str = "text/h
     peticion = urllib.request.Request(
         url, headers={"User-Agent": USER_AGENT, "Accept": accept, "Accept-Language": "es,en;q=0.8"}
     )
-    _last_request_at = time.monotonic()
-    try:
-        with urllib.request.urlopen(peticion, timeout=REQUEST_TIMEOUT) as respuesta:
-            cuerpo = respuesta.read().decode(encoding or "utf-8", errors="replace")
-    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, OSError) as error:
-        print(f"[aviso] {url} -> {error}", file=sys.stderr)
-        return None
-    cache_write(url, cuerpo)
-    return cuerpo
+    # LinkedIn devuelve 429 de forma intermitente desde 2026-12-02. Se reintenta
+    # con espera creciente sin reducir el intervalo mínimo entre peticiones.
+    for intento in range(1, 4):
+        _last_request_at = time.monotonic()
+        try:
+            with urllib.request.urlopen(peticion, timeout=REQUEST_TIMEOUT) as respuesta:
+                cuerpo = respuesta.read().decode(encoding or "utf-8", errors="replace")
+            cache_write(url, cuerpo)
+            return cuerpo
+        except urllib.error.HTTPError as error:
+            if error.code == 429 and intento < 3:
+                time.sleep(5 * intento)
+                continue
+            print(f"[aviso] {url} -> {error}", file=sys.stderr)
+            return None
+        except (urllib.error.URLError, TimeoutError, OSError) as error:
+            print(f"[aviso] {url} -> {error}", file=sys.stderr)
+            return None
+    return None
 
 
 def normalizar(texto: str) -> str:

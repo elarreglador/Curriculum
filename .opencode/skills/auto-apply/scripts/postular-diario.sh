@@ -33,7 +33,7 @@ if [[ "${1:-}" == "--dry-run" ]]; then
 fi
 
 # El modelo por defecto agotó los créditos del proveedor; se usa uno gratuito.
-MODELO="opencode/big-pickle"
+MODELO="opencode/seaglass-alpha-free"
 
 INICIO_EPOCA="$(date +%s)"
 INICIO_ISO="$(date --iso-8601=seconds)"
