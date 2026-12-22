@@ -51,6 +51,11 @@ python3 $S buscar "IoT" --geo "Valencia, Spain" --dias 14 --paginas 1 --minimo 5
   --ubicacion-media "albacete,alicante,alacant,ciudad real,teruel,valladolid,barcelona,cordoba,tarragona" \
   --formato json
 
+# todas las provincias admitidas para varios términos (obligatorio en la rutina)
+P=.opencode/skills/job-search/scripts/pasadas-espana.sh
+$P --salida ofertas/YYYYMMDD/pasadas --termino "IoT" --termino "backend python" \
+  --clave "iot,python,linux" --minimo 55
+
 # misma búsqueda en otra provincia admitida (una pasada por provincia)
 python3 $S buscar "backend developer" --geo "Barcelona, Spain" --seniority "junior,mid" --dias 14
 python3 $S buscar "backend developer" --geo "Castellón, Spain" --seniority "junior,mid" --dias 14
@@ -142,32 +147,40 @@ preguntes lo que ya ha dicho.
 
 ### Paso 2 — Buscar en varias pasadas
 
-Una pasada por **cada provincia admitida** (N1-N3 de
-`sources/criterios-busqueda.md`), porque LinkedIn ordena por relevancia y una
-pasada regional se llena de la capital: comprobado, «Comunidad Valenciana» no
-devuelve Castellón ni Alicante en la primera página.
+**Obligatorio: una pasada por CADA provincia admitida (N1-N3 de
+`sources/criterios-busqueda.md`), no solo Valencia, Barcelona y Madrid.** El
+2026-12-22 la rutina buscó solo esas tres ciudades y se saltó el resto de la
+geografía admitida: no se repite. LinkedIn ordena por relevancia y una pasada
+regional se llena de la capital: «Comunidad Valenciana» no devuelve Castellón ni
+Alicante en la primera página.
 
-1. **Provincia a provincia** (`--geo "Castellón, Spain"`, `--geo "Barcelona,
-   Spain"`, …), incluida Valencia. Ejemplos de admitidas: Castellón, Cuenca,
-   Madrid, Albacete, Alicante, Ciudad Real, Teruel, Valladolid, Barcelona,
-   Córdoba, Palencia, Burgos, Murcia, Girona, León, Sevilla, Segovia, Tarragona
-   y Toledo.
+1. **Provincia a provincia**, incluida Valencia, con el script determinista
+   (N1: Valencia, Castellón, Cuenca, Madrid; N2: Albacete, Alicante, Ciudad
+   Real, Teruel, Valladolid, Barcelona, Córdoba, Tarragona; N3: Palencia,
+   Burgos, Murcia, Girona, León, Sevilla, Segovia, Toledo):
+
+   ```bash
+   P=.opencode/skills/job-search/scripts/pasadas-espana.sh
+   $P --salida ofertas/YYYYMMDD/pasadas \
+     --termino "firmware embebido" --termino "IoT" \
+     --termino "python backend" --termino "linux sistemas" \
+     --clave "iot,zigbee,embedded,firmware,embebido,python,linux,c,c++,esp32,mqtt,backend,sistemas,redes,soporte,hardware,helpdesk,devops,docker,kubernetes,bash" \
+     --descartar "senior,lead,sap,scrum master,unity" --minimo 55
+   ```
+
+   El script aplica `--seniority "junior,mid"`, los tokens de `--ubicacion` y
+   `--ubicacion-media`, `--paginas 1`, `--detalle 10` en N1/N2 y `--detalle 5`
+   en N3. Guarda el JSON de cada pasada y deduplica por ID al consolidarlas.
+
 2. **Remoto Europa** (`remoto`): solo tiene sentido con `--ubicacion`.
 
-En las de España: `--seniority "junior,mid"`,
-`--ubicacion "valencia,castellon,castello,cuenca,madrid"` y
-`--ubicacion-media "albacete,alicante,alacant,ciudad real,teruel,valladolid,barcelona,cordoba,tarragona"`.
-Añade `--paginas 1` y `--detalle 10` en todas; en las provincias N3 (3 h 30 – 5 h)
-baja a `--detalle 5`. Guarda el JSON de cada una y deduplica por ID al
-consolidarlas.
-
-Además, guarda una **pasada de reserva** de cada una con `--minimo 25` (y el
-mismo resto de opciones). Con la caché de 6 h no son peticiones nuevas: es la
-misma búsqueda con el filtro de encaje bajo. Esa reserva alimenta la sección
-«Reserva para envío escalonado» del informe, que consume `auto-apply` cuando no
-llega a 15 candidaturas con la lista corta. Los descartes duros siguen
-aplicando: no entran en la reserva perfiles comerciales, de telemarketing ni
-ofertas sin ninguna palabra del perfil.
+3. **Reserva:** repite el script con `--minimo 25 --sufijo reserva` sobre la
+   misma salida. Con la caché de 6 h no son peticiones nuevas: es la misma
+   búsqueda con el filtro de encaje bajo. Esa reserva alimenta la sección
+   «Reserva para envío escalonado» del informe, que consume `auto-apply` cuando
+   no llega a 15 candidaturas con la lista corta. Los descartes duros siguen
+   aplicando: no entran en la reserva perfiles comerciales, de telemarketing ni
+   ofertas sin ninguna palabra del perfil.
 
 ### Paso 2b — Integración con `company-jobs` (`ofertas/empresas.json`)
 

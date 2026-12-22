@@ -201,10 +201,13 @@ cuentas.
 
 ### Paso 1 — Obtener las ofertas
 
-1. Ejecuta `job-search` con sus criterios habituales (cuatro pasadas: Valencia,
-   Barcelona, Madrid y remoto), **incluida la reserva con encaje ≥ 25** de su
-   Paso 2. Su Paso 2b delega en `company-jobs`; asegúrate de que se ejecuta para
-   incorporar las ofertas de `ofertas/empresas.json`.
+1. Ejecuta `job-search` con sus criterios habituales: **una pasada por cada
+   provincia admitida** en `sources/criterios-busqueda.md` (N1-N3; no solo
+   Valencia, Barcelona y Madrid) **más la pasada remota**, **incluida la reserva
+   con encaje ≥ 25** de su Paso 2. Si la búsqueda reduce las pasadas a tres
+   ciudades, está incumpliendo la skill: exige la cobertura completa con
+   `pasadas-espana.sh`. Su Paso 2b delega en `company-jobs`; asegúrate de que se
+   ejecuta para incorporar las ofertas de `ofertas/empresas.json`.
 2. Sus reglas de «mostrar la lista antes de escribir» y de «confirmar empresa»
    quedan **suspendidas** aquí: el informe es la entrada de datos, no una
    pantalla de aprobación.
