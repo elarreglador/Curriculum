@@ -448,6 +448,9 @@ def puntuar(oferta: dict, criterios: dict, hoy: datetime) -> tuple[int, list[str
     if criterios["ubicacion"] and any(contiene(ubicacion, u) for u in criterios["ubicacion"]):
         puntos += 15
         desglose.append("+15 ubicación objetivo")
+    elif criterios.get("ubicacion_media") and any(contiene(ubicacion, u) for u in criterios["ubicacion_media"]):
+        puntos += 5
+        desglose.append("+5 ubicación objetivo secundaria")
     if oferta.get("remoto") and criterios["remoto"]:
         puntos += 10
         desglose.append("+10 remoto")
@@ -537,6 +540,7 @@ def construir_criterios(args: argparse.Namespace) -> dict:
         "clave": parsear_lista(getattr(args, "clave", None)),
         "descartar": parsear_lista(getattr(args, "descartar", None)),
         "ubicacion": ubicacion,
+        "ubicacion_media": parsear_lista(getattr(args, "ubicacion_media", None)),
         "remoto": bool(getattr(args, "remoto", False)),
         "dias": getattr(args, "dias", 14),
         "seniority": parsear_lista(getattr(args, "seniority", None) or "junior,mid,senior"),
@@ -840,6 +844,7 @@ def argumentos_comunes(parser: argparse.ArgumentParser, vacantes: bool = True) -
         parser.add_argument("--seniority", help="niveles admitidos: junior,mid,senior,lead")
         parser.add_argument("--idioma-ok", help="idiomas admitidos (por defecto es,en)")
     parser.add_argument("--ubicacion", help="ubicaciones objetivo, separadas por comas")
+    parser.add_argument("--ubicacion-media", help="ubicaciones objetivo de segundo nivel (+5), separadas por comas")
     parser.add_argument("--dias", type=int, default=14, help="antiguedad maxima en dias (14)")
     parser.add_argument("--limite", type=int, default=50)
     parser.add_argument("--minimo", type=int, default=55, help="descartar por debajo de esta puntuacion (por defecto 55)")

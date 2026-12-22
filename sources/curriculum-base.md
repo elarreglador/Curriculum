@@ -80,4 +80,4 @@ Inglés B1.
 - Vehículo propio
 - Disponibilidad inmediata
 - Ubicación: Burjassot (Valencia)
-- Desplazamiento a Barcelona y Madrid
+- Disponibilidad para desplazamiento y teletrabajo (híbrido)

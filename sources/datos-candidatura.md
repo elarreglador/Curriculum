@@ -26,7 +26,7 @@
 | Salario pretendido | 24000-30000 EUR anuales según oferta | Decisión del usuario, 2026-11-24 |
 | Disponibilidad | Inmediata | Decisión del usuario, 2026-11-24 |
 | Permiso de trabajo en España | Sí | Decisión del usuario, 2026-11-24 |
-| Movilidad | Valencia base; Barcelona y Madrid desplazable | sources/criterios-busqueda.md |
+| Movilidad | Valencia base; desplazamiento a provincias a ≤ 5 h en tren (con transbordo en Madrid); híbrido 2-3 días o 100 % teletrabajo | sources/criterios-busqueda.md |
 | Vehículo propio | Sí | el usuario lo indica 2026-11-26 |
 
 ## Respuestas frecuentes

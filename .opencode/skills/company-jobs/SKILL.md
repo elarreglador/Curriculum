@@ -78,7 +78,9 @@ python3 $E eliminar "EMPRESA"
 python3 $S puntuar --ofertas-file ofertas-empresas.json \
   --clave "iot,zigbee,embedded,firmware,kubernetes,python,linux" \
   --descartar "senior,lead,sap,scrum" \
-  --ubicacion "valencia,valencian,barcelona,madrid" --dias 14 --formato json
+  --ubicacion "valencia,castellon,castello,cuenca,madrid" \
+  --ubicacion-media "albacete,alicante,alacant,ciudad real,teruel,valladolid,barcelona,cordoba,tarragona" \
+  --dias 14 --formato json
 ```
 
 ## Flujo de interacción
@@ -86,9 +88,10 @@ python3 $S puntuar --ofertas-file ofertas-empresas.json \
 ### Paso 0 — Derivar los criterios (solo si se va a puntuar)
 
 1. Lee `sources/criterios-busqueda.md`: ahí están fijados la **banda de seniority**
-   (`junior,mid`; `senior`/`lead` descartados), la **geografía** (Valencia base,
-   Barcelona y Madrid desplazable; resto de España descartado solo en presencial e
-   híbrido) y la política de **remoto**.
+   (`junior,mid`; `senior`/`lead` descartados), la **geografía** (Valencia base;
+   provincias admitidas por tiempo ferroviario ≤ 5 h por trayecto, con 2 h de
+   transbordo en Madrid; el resto solo remoto), la **modalidad** (híbrido con 2-3
+   días de presencial como máximo o 100 % teletrabajo) y la política de **remoto**.
 2. Lee `sources/curriculum-base.md` y decide, cada vez:
    - **Roles objetivo** (los 3-5 términos de búsqueda más determinantes)
    - **Palabras clave**: sinónimos reales del CV en español e inglés.

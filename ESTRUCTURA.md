@@ -68,14 +68,18 @@ S=.opencode/skills/job-search/scripts/ofertas.py
 python3 $S buscar "IoT" --geo "Valencia, Spain" --dias 21 --minimo 30 \
   --seniority "junior,mid" \
   --clave "iot,zigbee,embedded,firmware,kubernetes,python" \
-  --ubicacion "valencia,valencian,barcelona,madrid" --formato json
+  --ubicacion "valencia,castellon,castello,cuenca,madrid" \
+  --ubicacion-media "albacete,alicante,alacant,ciudad real,teruel,valladolid,barcelona,cordoba,tarragona" \
+  --formato json
 python3 $S remoto "backend python" --ubicacion "spain,worldwide,europe"
 # 2. Descripción completa de una oferta concreta
 python3 $S detalle 4441123182
 
 # 3. Puntuar ofertas recogidas de la web de empleo de empresas registradas
 python3 $S puntuar --ofertas-file ofertas-empresas.json --clave "iot,zigbee,embedded" \
-  --ubicacion "valencia,valencian,barcelona,madrid" --dias 14 --formato json
+  --ubicacion "valencia,castellon,castello,cuenca,madrid" \
+  --ubicacion-media "albacete,alicante,alacant,ciudad real,teruel,valladolid,barcelona,cordoba,tarragona" \
+  --dias 14 --formato json
 ```
 
 El agente lee `sources/criterios-busqueda.md` (banda y geografía), deriva del CV

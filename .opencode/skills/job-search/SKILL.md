@@ -47,11 +47,13 @@ S=.opencode/skills/job-search/scripts/ofertas.py
 python3 $S buscar "IoT" --geo "Valencia, Spain" --dias 14 --paginas 1 --minimo 55 \
   --seniority "junior,mid" \
   --clave "iot,zigbee,embedded,firmware,kubernetes,python,linux" \
-  --ubicacion "valencia,valencian,barcelona,madrid" --formato json
+  --ubicacion "valencia,castellon,castello,cuenca,madrid" \
+  --ubicacion-media "albacete,alicante,alacant,ciudad real,teruel,valladolid,barcelona,cordoba,tarragona" \
+  --formato json
 
-# misma búsqueda en Barcelona o Madrid (desplazable)
+# misma búsqueda en otra provincia admitida (una pasada por provincia)
 python3 $S buscar "backend developer" --geo "Barcelona, Spain" --seniority "junior,mid" --dias 14
-python3 $S buscar "backend developer" --geo "Madrid, Spain" --seniority "junior,mid" --dias 14
+python3 $S buscar "backend developer" --geo "Castellón, Spain" --seniority "junior,mid" --dias 14
 
 # remoto Europa (obligatorio filtrar por geografía aquí)
 python3 $S remoto "backend python kubernetes" --dias 45 \
@@ -63,7 +65,9 @@ python3 $S detalle "https://es.linkedin.com/jobs/view/...-4441123182" --formato 
 
 # puntuar ofertas recogidas de la web de empleo de empresas registradas
 python3 $S puntuar --ofertas-file ofertas-empresas.json --clave "iot,zigbee,embedded" \
-  --ubicacion "valencia,valencian,barcelona,madrid" --dias 14 --formato json
+  --ubicacion "valencia,castellon,castello,cuenca,madrid" \
+  --ubicacion-media "albacete,alicante,alacant,ciudad real,teruel,valladolid,barcelona,cordoba,tarragona" \
+  --dias 14 --formato json
 
 # extraer empresas unicas de una pasada de ofertas (solo las de ofertas >= 75 puntos)
 python3 $S empresas --ofertas-file ofertas-pasada.json --minimo 75
@@ -74,7 +78,8 @@ Opciones que importan:
 | Opción | Para qué |
 |---|---|
 | `--geo` | **Dónde se busca** (texto que entiende LinkedIn: `Valencia, Spain`) |
-| `--ubicacion` | **Dónde se puntúa** (tokens; sin acentos: `valencia,valencian`). Con `remoto` es además filtro duro |
+| `--ubicacion` | **Dónde se puntúa** (tokens; sin acentos: `valencia`). Nivel 1, +15. Con `remoto` es además filtro duro |
+| `--ubicacion-media` | Ubicaciones de nivel 2, +5. Se usa en las pasadas de España para no aplanar el escalonado |
 | `--clave` | Palabras del perfil que suman. Se casan **por palabra completa**: `go` no casa dentro de `algorithm` |
 | `--descartar` | Palabras o empresas que restan 20. Penalizan, **no descartan** |
 | `--seniority` | Banda admitida: `junior,mid,senior,lead`. Fuera de banda: −15 |
@@ -117,9 +122,10 @@ interesantes, y uno puede ser irrelevante.
 
 1. Lee `sources/criterios-busqueda.md`: ahí están fijados la **banda de
    seniority** (`junior,mid`; `senior`/`lead` descartados), la **geografía**
-   (Valencia base, Barcelona y Madrid desplazable; resto de España descartado
-   **solo en presencial e híbrido** — el remoto se rige por su propia línea y
-   admite cualquier sede de España o Europa) y la política de **remoto**. Son
+   (Valencia base; provincias admitidas por tiempo ferroviario ≤ 5 h por
+   trayecto, con 2 h fijas de transbordo en Madrid; el resto solo remoto), la
+   **modalidad** (híbrido con 2-3 días de presencial como máximo o 100 %
+   teletrabajo; presencial completo descartado) y la política de **remoto**. Son
    criterios permanentes; no los rederives ni los contradigas.
 2. Lee `sources/curriculum-base.md` y decide, cada vez:
 
@@ -136,16 +142,24 @@ preguntes lo que ya ha dicho.
 
 ### Paso 2 — Buscar en varias pasadas
 
-Cuatro pasadas como mínimo, porque cada una encuentra lo que las otras no:
+Una pasada por **cada provincia admitida** (N1-N3 de
+`sources/criterios-busqueda.md`), porque LinkedIn ordena por relevancia y una
+pasada regional se llena de la capital: comprobado, «Comunidad Valenciana» no
+devuelve Castellón ni Alicante en la primera página.
 
-1. **Local** (`--geo "Valencia, Spain"`): lo que se puede ir sin mudanza.
-2. **Barcelona** (`--geo "Barcelona, Spain"`): desplazable varias veces por semana.
-3. **Madrid** (`--geo "Madrid, Spain"`): idem (cubre Pozuelo y el resto del área metropolitana).
-4. **Remoto Europa** (`remoto`): solo tiene sentido con `--ubicacion`.
+1. **Provincia a provincia** (`--geo "Castellón, Spain"`, `--geo "Barcelona,
+   Spain"`, …), incluida Valencia. Ejemplos de admitidas: Castellón, Cuenca,
+   Madrid, Albacete, Alicante, Ciudad Real, Teruel, Valladolid, Barcelona,
+   Córdoba, Palencia, Burgos, Murcia, Girona, León, Sevilla, Segovia, Tarragona
+   y Toledo.
+2. **Remoto Europa** (`remoto`): solo tiene sentido con `--ubicacion`.
 
-En las tres de España: `--seniority "junior,mid"` y
-`--ubicacion "valencia,valencian,barcelona,madrid"`. Añade `--paginas 1` y
-`--detalle 10` en todas. Guarda el JSON de cada una.
+En las de España: `--seniority "junior,mid"`,
+`--ubicacion "valencia,castellon,castello,cuenca,madrid"` y
+`--ubicacion-media "albacete,alicante,alacant,ciudad real,teruel,valladolid,barcelona,cordoba,tarragona"`.
+Añade `--paginas 1` y `--detalle 10` en todas; en las provincias N3 (3 h 30 – 5 h)
+baja a `--detalle 5`. Guarda el JSON de cada una y deduplica por ID al
+consolidarlas.
 
 Además, guarda una **pasada de reserva** de cada una con `--minimo 25` (y el
 mismo resto de opciones). Con la caché de 6 h no son peticiones nuevas: es la
@@ -217,7 +231,7 @@ Se ejecuta **sólo** cuando `auto-apply` no ha llegado a 15 candidaturas tras
 agotar la lista corta, la reserva y las webs de empresas. Amplía los términos a
 empleos de informática afines, **incluidos los puestos de técnico**, sin
 contradecir los criterios permanentes de `sources/criterios-busqueda.md`: banda
-`junior,mid`, Valencia/Barcelona/Madrid o remoto. Siguen aplicando los descartes
+`junior,mid`, provincias admitidas o remoto. Siguen aplicando los descartes
 duros y el encaje mínimo de 25 del último piso.
 
 Grupos de términos, en este orden (uno por ronda):
@@ -247,6 +261,10 @@ Para las 5-10 mejores de cada pasada, lee la descripción
 - **Qué cubre** del `curriculum-base.md` cada requisito.
 - **Qué NO cubre**: los requisitos que no puede cumplir. Esto es lo más útil de
   la lista: decide si salga la candidatura antes de escribir el CV.
+- **Modalidad**: si es presencial completa (5 días), se descarta; si es
+  híbrida, anota cuántos días de oficina pide (se admiten 2-3 como máximo). Si
+  el tiempo ferroviario de la provincia supera 3 h 30, añade una advertencia de
+  fatiga para esos días de oficina, sin descartarla.
 - **Antigüedad**: una oferta de 20 días puede tenerla cerrada.
 - **Posibilidades (0-100 o `No consta`)**: estimación de las posibilidades
   reales de obtener el puesto, más allá del encaje técnico. Tiene en cuenta la
@@ -274,7 +292,8 @@ IMPORTANTE: Este paso no es opcional, el usuario espera este documento.
 - **Palabras clave:** [la lista completa]
 - **Descartes:** [la lista]
 - **Banda de seniority:** [...]
-- **Geografía:** [qué se buscó]
+- **Geografía:** [provincias admitidas, con nivel y tiempo ferroviario]
+- **Modalidad:** híbrido con 2-3 días de presencial como máximo o 100 % teletrabajo; presencial completo descartado
 - **Antigüedad máxima:** N días
 - **Encaje mínimo para lista corta:** 55
 - **Encaje mínimo para reserva:** 25 (pasada de reserva; consume `auto-apply`)
@@ -285,8 +304,8 @@ IMPORTANTE: Este paso no es opcional, el usuario espera este documento.
 Filtro: encaje mínimo de 55. Ordenada por encaje y, dentro del mismo encaje,
 por Posibilidades (descendente).
 
-| # | Empresa | Puesto | Ubicación | Publicada | Encaje | Posibilidades | Enlace |
-|---|---|---|---|---|---|---|---|
+| # | Empresa | Puesto | Ubicación | Modalidad | Publicada | Encaje | Posibilidades | Enlace |
+|---|---|---|---|---|---|---|---|---|
 
 > Los valores de la columna **Posibilidades** se escriben con el signo `%` (por ejemplo, `70 %`). La columna **Encaje** no lleva signo.
 
@@ -307,8 +326,8 @@ dentro del mismo encaje, por Posibilidades (descendente). `No consta` va al
 final. La reserva **no se envía desde aquí**: `auto-apply` la consume sólo si
 le faltan ofertas para su objetivo de 15 candidaturas.
 
-| # | Empresa | Puesto | Ubicación | Publicada | Encaje | Posibilidades | Enlace |
-|---|---|---|---|---|---|---|---|
+| # | Empresa | Puesto | Ubicación | Modalidad | Publicada | Encaje | Posibilidades | Enlace |
+|---|---|---|---|---|---|---|---|---|
 
 ## Descartadas
 
@@ -380,6 +399,7 @@ trabajo/
 9. **ofertas/YYYYMMDD/lista-HHMM.md**: El documento en el directorio ofertas debe existir
 10. **Empresas conocidas**: revisarlas cada 15 días como mínimo; anotar siempre la fecha de revisión en `ofertas/empresas.json`, incluso sin ofertas. Las que no tengan `url_empleo`: primer intento queda pendiente, segundo intento se elimina.
 11. **Reserva y modo ampliado**: la reserva ≥ 25 y los tres grupos de términos del Paso 2c existen para que `auto-apply` pueda completar 15 envíos. No se envía nada desde aquí y se respetan siempre los criterios permanentes y los descartes duros.
+12. **Modalidad**: presencial completo se descarta; híbrido con 2-3 días de oficina como máximo o 100 % teletrabajo. La modalidad se lee de la descripción y se anota en el informe, no se estima.
 
 ## Detalles de la fuente que ya están comprobados
 
