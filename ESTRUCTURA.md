@@ -20,8 +20,9 @@ Repositorio personal de CV y portfolio de David Moreno Bolívar.
   - `curriculum-odt.odt` — Plantilla de referencia histórica (no usada por el flujo actual).
 - [`output/`](output/) — Candidaturas generadas, una carpeta por empresa con su fecha
   (`output/YYYYMMDD-nombreempresa/`). Cada una lleva el CV y la carta en `.md`, sus
-  PDF y `envio-EMPRESA.md` si se intentó el envío. **Ignoradas por git:** permanecen solo en local.
-  Ver `output/20260930-edicom/` como referencia de formato del CV.
+  PDF y `envio-EMPRESA.md` si se intentó el envío; también `llamada-EMPRESA.md` y
+  `entrevista-EMPRESA.md` si se preparó una llamada o una entrevista. **Ignoradas por git:**
+  permanecen solo en local. Ver `output/20260930-edicom/` como referencia de formato del CV.
 - [`ofertas/`](ofertas/) — Listas de ofertas por encaje, una carpeta por día
   (`ofertas/YYYYMMDD/lista-HHMM.md`) y el informe diario de envíos
   (`ofertas/YYYYMMDD/postulacion-HHMM.md`). `ofertas/envios.json` es el índice de
@@ -141,6 +142,19 @@ Cada convocatoria se guarda una sola vez en `convocatorias/csic/fichas/<id>.md`:
 se vuelve a descargar salvo `--refrescar`. El script no decide: calcula señales de
 Valencia, grupo y encaje; el agente escribe el veredicto final. Lanzador diario:
 `$C/buscar-csic-diario.sh` (`--dry-run` para ensayo; el cron no está instalado).
+
+## Preparar una llamada y una entrevista
+
+```bash
+# Llamada inesperada: busca la empresa (aunque el nombre esté mal escrito)
+L=.opencode/skills/llamada/scripts
+python3 $L/buscar_empresa.py "indar sistemas"
+```
+
+La skill `llamada` escribe `output/YYYYMMDD-empresa/llamada-EMPRESA.md`, abre VS Code en
+ese directorio y encadena `entrevista` en modo llamada. Invocada aparte, `entrevista`
+prepara el dossier `entrevista-EMPRESA.md` con ficha de la empresa, banco de 30+ preguntas
+y la estimación salarial triangulada, que solo se hace en modo profundo.
 
 ## Perfil
 

@@ -58,5 +58,12 @@ Repositorio personal de CV/portfolio (David Moreno Bolívar). No es un proyecto 
 - Lanzador: `.opencode/skills/csic-convocatorias/scripts/buscar-csic-diario.sh` (`--dry-run` para ensayo). La línea de cron está instalada en la crontab del usuario: `0 19 * * 1,4 …` (lunes y jueves a las 19:00).
 - Skill: `.opencode/skills/csic-convocatorias/` (ver spec 10)
 
+## Preparación de entrevistas
+- **Estándar:** la skill `llamada` (spec 11) cubre una llamada inesperada: busca la empresa con nombres aproximados (`buscar_empresa.py`, sin dependencias externas), escribe `output/YYYYMMDD-empresa/llamada-EMPRESA.md` (20-25 líneas) y abre VS Code en ese directorio con `code -n` (ventana nueva, sin ficheros como pestaña). Después encadena `entrevista` en modo llamada.
+- **Skill `entrevista`:** modo llamada (breve, tope 60 líneas) y modo profundo (`entrevista-EMPRESA.md`) con ficha de empresa, mapa requisito → evidencia del CV, banco de 30+ preguntas y estimación salarial triangulada.
+- **Salario:** la tarjeta no estima; solo muestra el ancla de `sources/datos-candidatura.md` y la pregunta al reclutador. La estimación de mercado se reserva al dossier profundo: 2–3 fuentes públicas citadas con URL y fecha o `No consta`.
+- Todo en castellano, solo empresas privadas (las convocatorias públicas son de `csic-convocatorias`) y `No consta` para cualquier dato ausente.
+- Skills: `.opencode/skills/llamada/` y `.opencode/skills/entrevista/` (ver spec 11)
+
 ## Git
 - Repositorio git inicializado. Remote: `https://github.com/elarreglador/Curriculum`.

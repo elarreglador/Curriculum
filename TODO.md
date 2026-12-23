@@ -9,6 +9,7 @@
 - [x] Avisos de inicio y fin del lote (enmienda de la spec 09): subcomando `lote` de `notificar_telegram.py` enganchado en `postular-diario.sh`; el fin incluye duración, envíos registrados hoy, log y código de salida; en `--dry-run` ambos avisos van marcados como modo seco.
 - [x] Convocatorias del CSIC (spec 10): skill `csic-convocatorias` con `convocatorias.py` (listado paginado, ficha por ID, extracto de PDF, señales de Valencia/grupo), árbol propio `convocatorias/` y aviso de Telegram para válidas y dudosas.
 - [x] Programación de la búsqueda CSIC: línea `0 19 * * 1,4` instalada en la crontab del usuario (lunes y jueves a las 19:00), con log en `convocatorias/csic/cron.log`.
+- [x] Preparación de entrevistas (spec 11): skills `llamada` y `entrevista`; búsqueda tolerante de empresa con `buscar_empresa.py`, tarjeta de supervivencia de 20-25 líneas, dossier con banco de preguntas y estimación salarial triangulada solo en modo profundo, y apertura de VS Code en el directorio de la candidatura.
 
 ## Fix
 
