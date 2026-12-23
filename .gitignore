@@ -11,6 +11,17 @@
 # Artefactos del navegador (playwright-mcp)
 .playwright-mcp/
 
+# Capturas de accesibilidad de formularios de postulación (Playwright)
+/*-modal*.yml
+/*-review*.yml
+/*-form*.yml
+/*-apply*.yml
+/*-login*.yml
+/*-signup*.yml
+
+# Configuración del editor Obsidian (local)
+.obsidian/
+
 # Bytecode de Python
 __pycache__/
 *.pyc
