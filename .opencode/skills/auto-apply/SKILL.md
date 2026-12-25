@@ -130,7 +130,7 @@ python3 $A/registrar_envio.py registrar \
 
 # 6. Avisar por Telegram de la oferta enviada (best-effort)
 python3 $A/notificar_telegram.py oferta \
-  --empresa "EMPRESA" --puesto "PUESTO" --canal "LinkedIn Easy Apply" \
+  --empresa "EMPRESA" --puesto "PUESTO" --provincia "Valencia" --canal "LinkedIn Easy Apply" \
   --url "URL" --fecha "YYYY-MM-DDTHH:MM:SS+01:00" \
   --directorio output/YYYYMMDD-nombreempresa
 
@@ -387,7 +387,8 @@ la oferta**: solo se anota lo que no encaja y se sigue con el envío.
    Un `url` ya registrado actualiza la entrada; no envíes dos veces la misma
    oferta.
 3. Si el estado final es `enviada`, llama a `notificar_telegram.py oferta` con
-   los mismos datos del registro y su fecha real. Si devuelve `ok: false`,
+   los mismos datos del registro, su fecha real y la provincia de la oferta
+   (`--provincia`). Si devuelve `ok: false`,
    anota `telegram: error` en el informe y continúa. En `--dry-run` no se llama.
 4. Repite desde el Paso 3 con la siguiente oferta de la cola **hasta agotarla**,
    incluidas las rondas ampliadas del Paso 1. Llegar a 15 no detiene el lote si

@@ -97,6 +97,14 @@ A=.opencode/skills/auto-apply/scripts
 $A/postular-diario.sh             # envío real
 $A/postular-diario.sh --dry-run   # prueba sin pulsar «Enviar»
 
+# Selección automática de modelo (común a postular-diario.sh y buscar-csic-diario.sh)
+.opencode/scripts/modelo-disponible.sh --lista   # último modelo válido y candidatos
+.opencode/scripts/modelo-disponible.sh           # imprime solo el modelo que responde
+# Prueba primero SENSIBLE/modelo-ok.txt (semilla: opencode/subq-savant-1.4-free)
+# y luego hasta 5 candidatos ^opencode/.*-free$ con ping de 30 s; admite
+# --patron, --timeout, --max-intentos y --estado. El lanzador permite forzar
+# MODELO_POSTULACION o MODELO_CSIC y avisa de la causa si no hay modelo válido.
+
 # Ambos avisan por Telegram al inicio y al fin; en --dry-run van marcados como tal.
 # Para ver el mensaje sin enviarlo:
 python3 $A/notificar_telegram.py lote --estado fin --fecha 2026-11-25T09:42:11+01:00 \

@@ -55,13 +55,14 @@ Campos básicos; todo procede de los argumentos que la skill ya tiene al registr
 📬 Candidatura enviada — 2026-11-24T09:12:07+01:00
 Empresa: EDICOM
 Puesto: Desarrollador IoT
+Provincia: Valencia
 Canal: LinkedIn Easy Apply
 URL: https://...
 Registro: output/20261124-edicom
 ```
 
 - El estado se incluye en la cabecera (`Candidatura {estado}`).
-- `canal`, `url` y `directorio` se omiten si están vacíos.
+- `provincia`, `canal`, `url` y `directorio` se omiten si están vacíos.
 - El texto se trunca a 4096 caracteres con el marcador `...[truncado]`, límite del API de Telegram.
 
 ### 2. Credenciales y destino
@@ -89,7 +90,7 @@ Los ficheros se analizan como pares `CLAVE=VALOR` simples, con comillas opcional
 
 - [x] Existe `notificar_telegram.py` y compila con `python3 -m py_compile`.
 - [x] `--sonda` imprime el mensaje completo y no realiza ninguna llamada de red.
-  - `verificado 2026-11-24`: `python3 .opencode/skills/auto-apply/scripts/notificar_telegram.py oferta --empresa EDICOM --puesto "Desarrollador IoT" --canal "LinkedIn Easy Apply" --url https://www.linkedin.com/jobs/view/ejemplo --fecha 2026-11-24T09:12:07+01:00 --directorio output/20261124-edicom --sonda` → JSON con `"sonda": true` y las seis líneas.
+  - `verificado 2026-12-25`: `python3 .opencode/skills/auto-apply/scripts/notificar_telegram.py oferta --empresa EDICOM --puesto "Desarrollador IoT" --provincia "Valencia" --canal "LinkedIn Easy Apply" --url https://www.linkedin.com/jobs/view/ejemplo --fecha 2026-11-24T09:12:07+01:00 --directorio output/20261124-edicom --sonda` → JSON con `"sonda": true` y las líneas empresa, puesto, provincia, canal, url y registro.
 - [x] Sin credenciales devuelve `ok:false` y código de salida 0.
   - `verificado 2026-11-24`: `env -u TELEGRAM_BOT_TOKEN -u TELEGRAM_CHAT_ID python3 ... --env /tmp/no-existe.env` → `{"ok": false, "motivo": "no se pudo leer /tmp/no-existe.env: No such file or directory"}`, `exit=0`.
 - [x] El mensaje real llega al chat de D-Lab.

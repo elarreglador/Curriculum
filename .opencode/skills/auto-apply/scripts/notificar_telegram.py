@@ -84,6 +84,8 @@ def formatear_mensaje(datos: argparse.Namespace) -> str:
         f"Empresa: {datos.empresa}",
         f"Puesto: {datos.puesto}",
     ]
+    if getattr(datos, "provincia", ""):
+        lineas.append(f"Provincia: {datos.provincia}")
     if datos.canal:
         lineas.append(f"Canal: {datos.canal}")
     if datos.url:
@@ -172,6 +174,8 @@ def formatear_mensaje_lote(datos: argparse.Namespace) -> str:
     lineas = [f"{titulo} — {datos.fecha}", f"Modo: {modo}"]
     if datos.codigo:
         lineas.append(f"Resultado: error (código {datos.codigo})")
+    if getattr(datos, "causa", ""):
+        lineas.append(f"Causa: {datos.causa}")
     if datos.estado == "fin":
         lineas.append(f"Duración: {formatear_duracion(datos.duracion)}")
         if datos.enviadas:
@@ -224,6 +228,7 @@ def main() -> int:
     oferta = subparsers.add_parser("oferta", help="aviso de una oferta enviada")
     oferta.add_argument("--empresa", required=True)
     oferta.add_argument("--puesto", required=True)
+    oferta.add_argument("--provincia", default="", help="provincia de la oferta; solo se muestra si se da")
     oferta.add_argument("--canal", default="")
     oferta.add_argument("--url", default="")
     oferta.add_argument("--estado", default="enviada")
@@ -245,6 +250,7 @@ def main() -> int:
     lote.add_argument("--resumen", default="", help="línea libre de resumen; solo en el aviso de fin")
     lote.add_argument("--log", default="", help="ruta del log de la ejecución")
     lote.add_argument("--codigo", type=int, default=0, help="código de salida del lanzador; 0 si terminó bien")
+    lote.add_argument("--causa", default="", help="motivo del fallo; solo en el aviso de fin")
     lote.add_argument("--env", type=Path, default=argparse.SUPPRESS)
     lote.add_argument("--destino-env", type=Path, default=argparse.SUPPRESS)
     lote.add_argument("--sonda", action="store_true", default=argparse.SUPPRESS)

@@ -13,7 +13,7 @@
 
 ## Fix
 
-- Ninguno registrado.
+- [x] Modelo retirado del cron (2026-12-25): `opencode/subq-savant-1.4-free` dejó de estar disponible el 24/12 y los cinco lanzamientos diarios fallaron en ~1 s con `Model unavailable` (0 CVs enviados). Helper reutilizable `.opencode/scripts/modelo-disponible.sh` (último modelo válido en `SENSIBLE/modelo-ok.txt` + hasta 5 gratuitos, ping de 30 s), integrado en `postular-diario.sh` y `buscar-csic-diario.sh`, con causa del fallo en el aviso de fin de Telegram.
 
 ## Tareas finalizadas
 
@@ -25,3 +25,4 @@
 - [x] Rediseño del PDF del CV (2026-11-26): banda de cabecera azul pizarra con foto, iconos junto al nombre y contacto íntegro en la cabecera (con `elarreglador.eu` como enlace mediante `class="luz"`), sección final `Contacto` eliminada, secciones marcadas solo por una etiqueta gris sin título duplicado, nuevo bloque `INFORMACIÓN ADICIONAL` con vehículo propio, disponibilidad, ubicación y movilidad (dato del vehículo registrado en `datos-candidatura.md` y spec 08), dos proyectos destacados y enlaces web en cursiva (corchetes en el cuerpo, URL completa en la cabecera), plantilla condensada sin perder palabras clave ATS, 2 páginas verificadas con `pdftotext`/`pdfinfo`/`pdftoppm` y carta revisada.
 - [x] Validación estructural del CV (2026-11-26): `generar_adjuntos.py` comprueba antes de convertir el `bgcolor`, las clases obligatorias y los assets; errores bloquean y advertencias se informan, sin validar nunca el texto redactable. Probado con la plantilla y con una copia rota.
 - [x] Verificación de convocatorias CSIC (2026-12-10): listado real (6 en 30 días, 17 en 120), hidratación de la 38247 con PDF, extracto limpio, veredicto reflejado en ficha e índice, informe generado, notificaciones probadas con `--sonda` y Anexo I localizado en «COMUNIDAD VALENCIANA»; `py_compile` y `bash -n` correctos.
+- [x] Provincia en el aviso de oferta (2026-12-25): `notificar_telegram.py oferta` acepta `--provincia` y muestra `Provincia: …` (opcional, se omite si no se da); SKILL.md, spec 09 y AGENTS.md actualizados.

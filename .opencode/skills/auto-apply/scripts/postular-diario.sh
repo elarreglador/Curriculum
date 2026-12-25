@@ -19,6 +19,7 @@ fi
 REPO="/home/elarreglador/Documentos/trabajo"
 cd "$REPO"
 SCRIPTS="$REPO/.opencode/skills/auto-apply/scripts"
+HELPER="$REPO/.opencode/scripts/modelo-disponible.sh"
 
 FECHA="$(date +%Y%m%d)"
 HORA="$(date +%H%M)"
@@ -32,9 +33,6 @@ if [[ "${1:-}" == "--dry-run" ]]; then
   MODO_VALOR="dry-run"
 fi
 
-# El modelo por defecto agotó los créditos del proveedor; se usa uno gratuito.
-MODELO="opencode/subq-savant-1.4-free"
-
 INICIO_EPOCA="$(date +%s)"
 INICIO_ISO="$(date --iso-8601=seconds)"
 echo "$INICIO_ISO Inicio de la postulación diaria" > "$LOG"
@@ -44,10 +42,28 @@ python3 "$SCRIPTS/notificar_telegram.py" lote \
   --estado inicio --fecha "$INICIO_ISO" --modo "$MODO_VALOR" --log "$LOG" \
   >> "$LOG" 2>&1 || true
 
-# Sin -e durante la ejecución: aunque falle, se envía el aviso de fin con el código.
+# Sin -e durante la ejecución: aunque falle, se envía el aviso de fin con el código y la causa.
 set +e
-opencode run --auto --archived --model "$MODELO" --title "postulación diaria $FECHA" "$MODO" >> "$LOG" 2>&1
-CODIGO=$?
+CAUSA=""
+MODELO="${MODELO_POSTULACION:-}"
+if [[ -z "$MODELO" ]]; then
+  if ! MODELO="$("$HELPER" 2>>"$LOG")"; then
+    MODELO=""
+    CAUSA="ningún modelo de OpenCode respondió al ping"
+  fi
+fi
+
+if [[ -n "$MODELO" ]]; then
+  echo "$INICIO_ISO Modelo seleccionado: $MODELO" >> "$LOG"
+  opencode run --auto --archived --model "$MODELO" --title "postulación diaria $FECHA" "$MODO" >> "$LOG" 2>&1
+  CODIGO=$?
+  if [[ $CODIGO -ne 0 ]]; then
+    CAUSA="opencode run terminó con código $CODIGO (ver log)"
+  fi
+else
+  echo "$INICIO_ISO $CAUSA" >> "$LOG"
+  CODIGO=1
+fi
 set -e
 
 FIN_ISO="$(date --iso-8601=seconds)"
@@ -60,4 +76,4 @@ echo "$FIN_ISO Fin de la postulación diaria (código $CODIGO)" >> "$LOG"
 python3 "$SCRIPTS/notificar_telegram.py" lote \
   --estado fin --fecha "$FIN_ISO" --modo "$MODO_VALOR" \
   --duracion "$DURACION" --enviadas "$ENVIADAS" --log "$LOG" --codigo "$CODIGO" \
-  >> "$LOG" 2>&1 || true
+  --causa "$CAUSA" >> "$LOG" 2>&1 || true
