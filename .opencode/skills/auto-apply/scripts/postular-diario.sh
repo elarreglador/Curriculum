@@ -26,6 +26,30 @@ HORA="$(date +%H%M)"
 mkdir -p "ofertas/$FECHA"
 LOG="ofertas/$FECHA/postulacion-$HORA.log"
 
+# Cierra procesos Playwright MCP colgados y libera el LOCK del perfil si no hay
+# procesos activos usando el navegador. Evita que ejecuciones previas dejen el
+# perfil bloqueado y la siguiente sesión no disponga de herramientas MCP.
+cerrar_procesos_mcp() {
+  local perfil_lock="$REPO/SENSIBLE/playwright-profile/LOCK"
+
+  if pgrep -f "playwright-mcp" >/dev/null 2>&1; then
+    pkill -f "playwright-mcp" 2>/dev/null || true
+    sleep 3
+    if pgrep -f "playwright-mcp" >/dev/null 2>&1; then
+      pkill -9 -f "playwright-mcp" 2>/dev/null || true
+      sleep 2
+    fi
+  fi
+
+  if [[ -f "$perfil_lock" ]] && ! pgrep -f "playwright-mcp" >/dev/null 2>&1; then
+    rm -f "$perfil_lock"
+    echo "$(date --iso-8601=seconds) LOCK huérfano del perfil MCP eliminado" >> "$LOG"
+  fi
+}
+
+# Limpieza previa: cerrar procesos MCP colgados antes de iniciar la ejecución.
+cerrar_procesos_mcp >> "$LOG" 2>&1 || true
+
 MODO="Ejecuta la skill auto-apply: busca ofertas con job-search y company-jobs (con la reserva de encaje ≥ 25), crea o reutiliza cuentas con account-signup cuando un portal lo exija, prioriza las mejores ofertas y baja el umbral por pasadas (55/45/35/25) hasta enviar al menos 15 candidaturas; si faltan, amplía la búsqueda a empleos de informática afines, incluidos los de técnico. No hay tope diario: sigue hasta agotar la cola y envía las candidaturas que superen los filtros del formulario."
 MODO_VALOR="normal"
 if [[ "${1:-}" == "--dry-run" ]]; then
@@ -77,3 +101,7 @@ python3 "$SCRIPTS/notificar_telegram.py" lote \
   --estado fin --fecha "$FIN_ISO" --modo "$MODO_VALOR" \
   --duracion "$DURACION" --enviadas "$ENVIADAS" --log "$LOG" --codigo "$CODIGO" \
   --causa "$CAUSA" >> "$LOG" 2>&1 || true
+
+# Limpieza posterior: cerrar procesos MCP tras finalizar la postulación para no
+# dejar el perfil bloqueado en la siguiente ejecución.
+cerrar_procesos_mcp >> "$LOG" 2>&1 || true
