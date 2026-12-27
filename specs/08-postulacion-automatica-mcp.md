@@ -43,6 +43,17 @@
 > cuerpo que digan que toda pregunta sin valor se deja en blanco; en caso de
 > conflicto manda la skill.
 
+> **Enmienda (2026-12-27):** el usuario acepta trabajar **fines de semana** y
+> tiene **permiso de trabajo en toda la UE sin restricciones**; ambos datos se
+> añaden a `sources/datos-candidatura.md`. Se **permite el login en portales con
+> cuenta existente** (`SENSIBLE/cuentas.json` o sesión activa en
+> `SENSIBLE/playwright-profile/`): un fallo de login bloquea solo esa oferta y
+> **no detiene el lote**, por lo que queda derogada la frase «fallo de login: se
+> detiene el lote» del cuerpo. No se amplían modalidad ni geografía. **Cada
+> pasada hace una búsqueda nueva** con `job-search` (incluidas provincias N1-N3,
+> remota, reserva ≥ 25 y rondas ampliadas propias de esa ejecución); no se
+> reutilizan informes ni JSON de pasadas anteriores del mismo día.
+
 ---
 
 ## Por qué existe esta especificación
@@ -75,7 +86,7 @@ Además, los formularios incluyen condiciones —años de experiencia, salario, 
   - LibreOffice directo sobre `.md` produce un PDF con sintaxis Markdown en texto plano: queda prohibido.
 - **Rellena y envía cada formulario — MCP `playwright` con perfil persistente en `SENSIBLE/` — completa campos, adjunta archivos y pulsa enviar.**
   - Todas las respuestas salen de `sources/datos-candidatura.md`; no se inventa ningún dato.
-  - CAPTCHA, verificación en dos pasos o error del portal: se salta la oferta; fallo de login: se detiene el lote.
+  - CAPTCHA, verificación en dos pasos o error del portal: se salta la oferta; con cuenta existente se inicia sesión y, si el login falla, se bloquea solo esa oferta y continúa el lote (enmienda 2026-12-27).
 - **Registra cada envío — `output/YYYYMMDD-nombreempresa/envio-EMPRESA.md` — guarda URL, fecha, estado, adjuntos y tabla pregunta→respuesta→origen.**
 - **Actualiza el índice de duplicados — `ofertas/envios.json` — anota empresa, puesto, URL, fecha, estado y directorio de cada intento.**
 - **Escribe el informe diario — `ofertas/YYYYMMDD/postulacion-HHMM.md` — resume seleccionadas, enviadas, bloqueadas y omitidas por duplicado.**

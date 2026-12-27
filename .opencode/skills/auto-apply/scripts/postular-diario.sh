@@ -50,7 +50,7 @@ cerrar_procesos_mcp() {
 # Limpieza previa: cerrar procesos MCP colgados antes de iniciar la ejecución.
 cerrar_procesos_mcp >> "$LOG" 2>&1 || true
 
-MODO="Ejecuta la skill auto-apply: busca ofertas con job-search y company-jobs (con la reserva de encaje ≥ 25), crea o reutiliza cuentas con account-signup cuando un portal lo exija, prioriza las mejores ofertas y baja el umbral por pasadas (55/45/35/25) hasta enviar al menos 15 candidaturas; si faltan, amplía la búsqueda a empleos de informática afines, incluidos los de técnico. No hay tope diario: sigue hasta agotar la cola y envía las candidaturas que superen los filtros del formulario."
+MODO="Ejecuta la skill auto-apply: haz SIEMPRE una búsqueda nueva en esta pasada con job-search (una pasada por cada provincia admitida N1-N3, más la remota y la reserva de encaje ≥ 25, en un directorio pasadas-HHMM propio; no reutilices informes ni JSON de ejecuciones anteriores del mismo día) y company-jobs, sin ampliar modalidad ni geografía. Si un portal exige login, usa account-signup para iniciar sesión con la cuenta existente en SENSIBLE/cuentas.json o la sesión activa antes de dar la oferta por bloqueada. Prioriza las mejores ofertas y baja el umbral por pasadas (55/45/35/25) hasta enviar al menos 15 candidaturas; si faltan, lanza rondas ampliadas nuevas a empleos de informática afines, incluidos los de técnico. No hay tope diario: sigue hasta agotar la cola y envía las candidaturas que superen los filtros del formulario."
 MODO_VALOR="normal"
 if [[ "${1:-}" == "--dry-run" ]]; then
   MODO="Ejecuta la skill auto-apply en modo --dry-run: recorre el flujo sin pulsar Enviar, sin crear cuentas ni abrir el correo, y registra cada oferta."

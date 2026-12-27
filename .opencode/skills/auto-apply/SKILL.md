@@ -46,6 +46,26 @@ pidió el contratador y de lo que se le entregó.
 >
 > Las cuentas de usuario **no tienen tope**: se deduplican por dominio y viven en
 > `SENSIBLE/cuentas.json`, gestionadas por la skill `account-signup`.
+>
+> **Enmienda (2026-12-27, decisión del usuario):**
+> - Se acepta trabajar **fines de semana** y se tiene **permiso de trabajo en
+>   toda la UE sin restricciones**: ambos figuran en
+>   `sources/datos-candidatura.md` y se entregan tal cual cuando un formulario
+>   los pregunte.
+> - **Se permite el login en portales con cuenta existente**: si el portal
+>   exige autenticación y hay una cuenta `verificada` o `creada` en
+>   `SENSIBLE/cuentas.json` (o una sesión activa en
+>   `SENSIBLE/playwright-profile/`), se inicia sesión con `account-signup` y se
+>   continúa con el formulario. Un login rechazado o un CAPTCHA/2FA bloquea esa
+>   oferta, **no detiene el lote**.
+> - **No se amplían modalidad ni geografía**: siguen rigiendo sin cambios
+>   `sources/criterios-busqueda.md` (híbrido 2-3 días o 100 % remoto; provincias
+>   N1-N3 por tiempo ferroviario ≤ 5 h, resto solo remoto).
+> - **Cada pasada es una búsqueda nueva**: nunca se reutilizan informes ni
+>   resultados de ejecuciones anteriores del mismo día. Cada ejecución lanza
+>   `job-search` desde cero con su propio `HHMM`, incluidas las pasadas por
+>   provincia, la remota, la reserva ≥ 25 y, si faltan ofertas, las rondas
+>   ampliadas.
 
 ## Principio de diseño
 
@@ -201,25 +221,32 @@ cuentas.
 
 ### Paso 1 — Obtener las ofertas
 
-1. Ejecuta `job-search` con sus criterios habituales: **una pasada por cada
-   provincia admitida** en `sources/criterios-busqueda.md` (N1-N3; no solo
-   Valencia, Barcelona y Madrid) **más la pasada remota**, **incluida la reserva
-   con encaje ≥ 25** de su Paso 2. Si la búsqueda reduce las pasadas a tres
-   ciudades, está incumpliendo la skill: exige la cobertura completa con
-   `pasadas-espana.sh`. Su Paso 2b delega en `company-jobs`; asegúrate de que se
-   ejecuta para incorporar las ofertas de `ofertas/empresas.json`.
+1. **Búsqueda nueva obligatoria en cada ejecución.** Ejecuta `job-search` desde
+   cero con el `HHMM` de esta pasada: **una pasada por cada provincia admitida**
+   en `sources/criterios-busqueda.md` (N1-N3; no solo Valencia, Barcelona y
+   Madrid) **más la pasada remota**, **incluida la reserva con encaje ≥ 25** de
+   su Paso 2. Usa un directorio propio de salida para esta ejecución
+   (`ofertas/YYYYMMDD/pasadas-HHMM`), sin leer ni reutilizar `pasadas/` ni
+   `lista-*.md` de ejecuciones anteriores del mismo día. Si la búsqueda reduce
+   las pasadas a tres ciudades, está incumpliendo la skill: exige la cobertura
+   completa con `pasadas-espana.sh`. Su Paso 2b delega en `company-jobs`;
+   asegúrate de que se ejecuta para incorporar las ofertas de
+   `ofertas/empresas.json`.
 2. Sus reglas de «mostrar la lista antes de escribir» y de «confirmar empresa»
    quedan **suspendidas** aquí: el informe es la entrada de datos, no una
    pantalla de aprobación.
-3. Lee `ofertas/YYYYMMDD/lista-HHMM.md` y `ofertas/YYYYMMDD/empresas-HHMM.md`.
-   Si no hay ningún informe de hoy o ambos están vacíos, escribe el informe de
-   postulación con «sin ofertas disponibles» y termina.
+3. Lee **solo** los informes generados en esta ejecución:
+   `ofertas/YYYYMMDD/lista-HHMM.md` y `ofertas/YYYYMMDD/empresas-HHMM.md`. Si
+   ambos están vacíos, escribe el informe de postulación con «sin ofertas
+   disponibles» y termina. No substituyas una búsqueda nueva por informes
+   antiguos del mismo día aunque existan.
 4. Si tras el Paso 2 faltan ofertas para el objetivo, vuelve a invocar
-   `job-search` en su **modo ampliado** (Paso 2c): términos de informática afines,
-   incluidos puestos de técnico, con encaje ≥ 25. Incorpora cada informe
-   `lista-ampliada-HHMM.md` a la cola y repite con el siguiente grupo de términos
-   hasta llegar a 15 o agotar los grupos previstos. Registra cada ronda en el
-   informe de postulación.
+   `job-search` en su **modo ampliado** (Paso 2c) con términos nuevos de esta
+   pasada: informática afines, incluidos puestos de técnico, con encaje ≥ 25.
+   Incorpora cada informe `lista-ampliada-HHMM.md` a la cola y repite con el
+   siguiente grupo de términos hasta llegar a 15 o agotar los grupos previstos.
+   Registra cada ronda en el informe de postulación. No reutilices los JSON
+   `_ampliada_g*.json` de pasadas anteriores.
 
 ### Paso 2 — Preseleccionar por encaje escalonado
 
@@ -248,12 +275,16 @@ cuentas.
 3. Si la URL no abre, no hay formulario o hace falta un navegador distinto,
    registra `error` con el motivo y pasa a la siguiente de la cola.
 4. Si el acceso exige iniciar sesión o crear cuenta, invoca `account-signup`
-   (que antes comprueba el índice por dominio). Con cuenta `verificada` o
-   `creada`, continúa al Paso 4; con `pendiente-verificacion`, registra
-   `bloqueada` con ese motivo y pasa a la siguiente de la cola. Con
-   credenciales ausentes, 2FA, CAPTCHA o dato obligatorio sin valor, registra
-   el estado correspondiente y sigue: **un muro de registro ya no detiene el
-   lote**.
+   (que antes comprueba el índice por dominio). **Si ya existe cuenta
+   `verificada` o `creada` en `SENSIBLE/cuentas.json`, o hay sesión activa en
+   `SENSIBLE/playwright-profile/`, inicia sesión realmente con las credenciales
+   de `SENSIBLE/credenciales.env` (o reutiliza la sesión) antes de dar la oferta
+   por bloqueada**: una página pública sin sesión activa no es motivo para
+   omitir el login. Con login correcto, continúa al Paso 4; con
+   `pendiente-verificacion`, registra `bloqueada` con ese motivo y pasa a la
+   siguiente de la cola. Con credenciales ausentes, login rechazado, 2FA,
+   CAPTCHA o dato obligatorio sin valor, registra el estado correspondiente y
+   sigue: **un muro de registro o un fallo de login ya no detiene el lote**.
 
 ### Paso 4 — Detectar desajustes de filtros (no excluyentes)
 
@@ -546,7 +577,9 @@ Telegram al inicio y al final (sección «Avisos de inicio y fin del lote»).
    de técnico si aún faltan ofertas. No se envía por debajo del último piso; los
    filtros del formulario se registran como desajuste, nunca se eluden.
 4. **Sin elusión.** CAPTCHA, 2FA y protecciones anti-bot se registran, no se
-   sortean. Un fallo de login detiene el lote.
+   sortean. El login en portales con cuenta existente sí se permite y se
+   intenta; si falla o exige 2FA/CAPTCHA, se bloquea **esa oferta** y el lote
+   continúa con la siguiente.
 5. **Sin secretos.** Nada de credenciales en `output/`, en el informe ni en esta
    skill. El perfil del navegador solo vive en `SENSIBLE/`.
 6. **Sin duplicados.** URL repetida, o empresa + puesto repetidos, se omiten.
@@ -563,9 +596,11 @@ Telegram al inicio y al final (sección «Avisos de inicio y fin del lote»).
     el lote. El lanzador avisa del inicio y del fin; en modo seco los avisos de
     lote van marcados como tal.
 12. **Cuentas sin detener el lote.** Si el portal exige registro o login, invoca
-    `account-signup`: un muro de registro ya no detiene el lote. Las credenciales
-    viven solo en `SENSIBLE/credenciales.env`; 2FA y CAPTCHA se registran, no se
-    eluden. Los avisos de cuenta se envían al crear y al verificar.
+    `account-signup`: si ya hay cuenta existente (`verificada` o `creada`), se
+    inicia sesión y se continúa con el formulario. Un muro de registro o un
+    fallo de login ya no detiene el lote. Las credenciales viven solo en
+    `SENSIBLE/credenciales.env`; 2FA y CAPTCHA se registran, no se eluden. Los
+    avisos de cuenta se envían al crear y al verificar.
 13. **Filtros blandos.** Ningún filtro del formulario descarta la oferta:
     experiencia, salario, permiso de trabajo, ubicación, seniority,
     disponibilidad y nivel de inglés se anotan como desajuste solo en
