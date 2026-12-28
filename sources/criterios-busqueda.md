@@ -60,3 +60,22 @@ Tokens:
 - **Última revisión:** 2026-12-21.
 - Cambie este fichero si cambia la banda, la geografía o la disposición a
   desplazarse; no hace falta tocar la skill.
+
+## Descartes permanentes
+
+Estos términos nunca se envían, independientemente del encaje. Se aplican
+automáticamente en cada pasada de `pasadas-espana.sh` a través de
+`ofertas.py --descartar`:
+
+- `it`, `soporte tecnico`, `soporte de usuario`, `soporte informatico`,
+  `help desk`, `helpdesk`, `mesa de servicio`, `service desk`,
+  `tecnico informatico`, `tecnico de usuario`, `field technician`,
+  `desktop support`, `it support`, `atencion al usuario`, `usuario final`,
+  `mantenimiento informatico`, `mantenimiento de equipos`,
+  `mantenimiento de ordenadores`, `reinstalacion`, `reinstalar windows`,
+  `formateo`, `formatear`, `instalacion de windows`, `ampliacion de memoria`,
+  `ampliar memoria`, `upgrade memoria`, `upgrade ram`, `servicio tecnico`
+
+Motivo: son tareas de soporte de usuario final / IT operativo (ampliar memoria,
+mantenimiento, reinstalación de Windows, etc.) que no encajan con el perfil del
+candidato y no se desea realizar ese tipo de trabajo.

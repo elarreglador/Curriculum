@@ -31,6 +31,10 @@ SALIDA=""
 SUFIJO=""
 CLAVE=""
 DESCARTAR=""
+# Descartes permanentes definidos en sources/criterios-busqueda.md. Se aplican
+# por defecto en cada pasada; se pueden sobreescribir pasando --descartar a este
+# script.
+DESCARTAR_POR_DEFECTO="it,soporte tecnico,soporte de usuario,soporte informatico,help desk,helpdesk,mesa de servicio,service desk,tecnico informatico,tecnico de usuario,field technician,desktop support,it support,atencion al usuario,usuario final,mantenimiento informatico,mantenimiento de equipos,mantenimiento de ordenadores,reinstalacion,reinstalar windows,formateo,formatear,instalacion de windows,ampliacion de memoria,ampliar memoria,upgrade memoria,upgrade ram,servicio tecnico"
 MINIMO=55
 DIAS=14
 PAGINAS=1
@@ -88,7 +92,8 @@ for grupo in N1 N2 N3; do
         --ubicacion "$UBICACION" --ubicacion-media "$UBICACION_MEDIA"
         --detalle "$detalle" --formato json)
       [[ -n "$CLAVE" ]] && args+=(--clave "$CLAVE")
-      [[ -n "$DESCARTAR" ]] && args+=(--descartar "$DESCARTAR")
+      DESCARTE="${DESCARTAR:-$DESCARTAR_POR_DEFECTO}"
+      [[ -n "$DESCARTE" ]] && args+=(--descartar "$DESCARTE")
       python3 "$OFERTAS" "${args[@]}" > "$fichero" 2>> "$SALIDA/err.log" \
         || echo "[pasada] ERROR en $termino @ $provincia (ver $SALIDA/err.log)" >&2
     done
