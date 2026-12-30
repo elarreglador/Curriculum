@@ -13,6 +13,7 @@
 
 ## Fix
 
+- [x] Helper `modelo-disponible.sh` sin modelos hardcodeados (2026-12-30): la cadena de candidatos se construye solo con el último modelo válido de `SENSIBLE/modelo-ok.txt` y los modelos de `opencode models` que cumplen el patrón; la firma de respuesta es el modelo disponible o `false`; al resolver (modelo o `false`) envía un aviso por Telegram (subcomando `modelo` de `notificar_telegram.py`) con el modelo o `false` y el llamador (detectado como el proceso padre); `postular-diario.sh` y `buscar-csic-diario.sh` leen la nueva firma.
 - [x] Modelo retirado del cron (2026-12-25): `opencode/subq-savant-1.4-free` dejó de estar disponible el 24/12 y los cinco lanzamientos diarios fallaron en ~1 s con `Model unavailable` (0 CVs enviados). Helper reutilizable `.opencode/scripts/modelo-disponible.sh` (último modelo válido en `SENSIBLE/modelo-ok.txt` + hasta 5 gratuitos, ping de 30 s), integrado en `postular-diario.sh` y `buscar-csic-diario.sh`, con causa del fallo en el aviso de fin de Telegram.
 
 ## Tareas finalizadas

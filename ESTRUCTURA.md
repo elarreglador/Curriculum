@@ -99,10 +99,12 @@ $A/postular-diario.sh --dry-run   # prueba sin pulsar «Enviar»
 
 # Selección automática de modelo (común a postular-diario.sh y buscar-csic-diario.sh)
 .opencode/scripts/modelo-disponible.sh --lista   # último modelo válido y candidatos
-.opencode/scripts/modelo-disponible.sh           # imprime solo el modelo que responde
-# Prueba primero SENSIBLE/modelo-ok.txt (semilla: opencode/subq-savant-1.4-free)
-# y luego hasta 5 candidatos ^opencode/.*-free$ con ping de 30 s; admite
-# --patron, --timeout, --max-intentos y --estado. El lanzador permite forzar
+.opencode/scripts/modelo-disponible.sh           # stdout: modelo que responde o "false"
+# Candidatos: último modelo válido en SENSIBLE/modelo-ok.txt + modelos de
+# `opencode models` que cumplen ^opencode/.*-free$, sin duplicados; admite
+# --patron, --timeout, --max-intentos y --estado. Al resolver (modelo o
+# "false") envía un aviso por Telegram (subcomando `modelo`) con el modelo y
+# el llamador (detectado como el proceso padre). El lanzador permite forzar
 # MODELO_POSTULACION o MODELO_CSIC y avisa de la causa si no hay modelo válido.
 
 # Ambos avisan por Telegram al inicio y al fin; en --dry-run van marcados como tal.

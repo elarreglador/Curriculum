@@ -38,9 +38,11 @@ set +e
 CAUSA=""
 MODELO="${MODELO_CSIC:-}"
 if [[ -z "$MODELO" ]]; then
-  if ! MODELO="$("$HELPER" 2>>"$LOG")"; then
-    MODELO=""
+  SALIDA="$("$HELPER" 2>>"$LOG")"
+  if [[ "$SALIDA" == "false" || -z "$SALIDA" ]]; then
     CAUSA="ningún modelo de OpenCode respondió al ping"
+  else
+    MODELO="$SALIDA"
   fi
 fi
 

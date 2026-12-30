@@ -154,6 +154,20 @@ def formatear_mensaje_convocatoria(datos: argparse.Namespace) -> str:
     return truncar("\n".join(lineas))
 
 
+def formatear_mensaje_modelo(datos: argparse.Namespace) -> str:
+    """Aviso del modelo de OpenCode seleccionado o de su ausencia."""
+    titulo = (
+        "🤖 Modelo OpenCode seleccionado"
+        if datos.modelo != "false"
+        else "🤖 Modelo OpenCode no disponible"
+    )
+    lineas = [f"{titulo} — {datos.fecha}"]
+    if datos.modelo != "false":
+        lineas.append(f"Modelo: {datos.modelo}")
+    lineas.append(f"Llamado por: {datos.llamado_por}")
+    return truncar("\n".join(lineas))
+
+
 def formatear_duracion(segundos: int) -> str:
     """Duración legible del lote; los segundos llegan como entero del lanzador."""
     segundos = max(0, segundos)
@@ -288,6 +302,16 @@ def main() -> int:
     convocatoria.add_argument("--destino-env", type=Path, default=argparse.SUPPRESS)
     convocatoria.add_argument("--sonda", action="store_true", default=argparse.SUPPRESS)
 
+    modelo = subparsers.add_parser(
+        "modelo", help="aviso del modelo de OpenCode seleccionado o ausente"
+    )
+    modelo.add_argument("--modelo", required=True, help="nombre del modelo o false")
+    modelo.add_argument("--llamado-por", required=True, help="script que llamó a modelo-disponible.sh")
+    modelo.add_argument("--fecha", required=True, help="ISO 8601")
+    modelo.add_argument("--env", type=Path, default=argparse.SUPPRESS)
+    modelo.add_argument("--destino-env", type=Path, default=argparse.SUPPRESS)
+    modelo.add_argument("--sonda", action="store_true", default=argparse.SUPPRESS)
+
     args = parser.parse_args()
     if args.command == "cuenta":
         texto = formatear_mensaje_cuenta(args)
@@ -295,6 +319,8 @@ def main() -> int:
         texto = formatear_mensaje_lote(args)
     elif args.command == "convocatoria":
         texto = formatear_mensaje_convocatoria(args)
+    elif args.command == "modelo":
+        texto = formatear_mensaje_modelo(args)
     else:
         texto = formatear_mensaje(args)
     if args.sonda:

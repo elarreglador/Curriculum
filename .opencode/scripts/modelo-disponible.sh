@@ -1,34 +1,39 @@
 #!/usr/bin/env bash
-# Devuelve el nombre de un modelo de OpenCode que responde a un ping mínimo.
-# Prueba primero el último modelo que funcionó y, si falla, recorre los modelos
-# disponibles que coinciden con un patrón (por defecto, los gratuitos).
-# Solo escribe el modelo elegido en stdout; los diagnósticos van a stderr.
+# Helper de modelos de OpenCode.
+#
+# Firma de la respuesta (modo normal): stdout contiene únicamente el nombre
+# del modelo disponible (p. ej. "opencode/iceman-free") o la palabra "false"
+# si ninguno respondió. Los diagnósticos van a stderr.
+#
+# Al resolver (modelo encontrado o no), envía un aviso por Telegram con el
+# modelo o "false" y el nombre del script que lo llamó (detectado
+# automáticamente como el proceso padre).
 set -euo pipefail
 
 REPO="/home/elarreglador/Documentos/trabajo"
 ESTADO="$REPO/SENSIBLE/modelo-ok.txt"
-SEMILLA="opencode/subq-savant-1.4-free"
 PATRON='^opencode/.*-free$'
 TIMEOUT=30
 MAX_INTENTOS=5
 DIR_PRUEBA="/tmp/opencode"
 LISTAR=0
+NOTIF="$REPO/.opencode/skills/auto-apply/scripts/notificar_telegram.py"
 
 uso() {
   cat <<'AYUDA'
 Uso: modelo-disponible.sh [opciones]
 
-Prueba con un ping mínimo el último modelo que funcionó y, si no responde,
-los siguientes candidatos de `opencode models` hasta agotar los intentos.
-Imprime únicamente el nombre del modelo válido en stdout y actualiza el
-fichero de estado. Si ninguno responde, sale con código 1 sin alterar el estado.
+Prueba con un ping mínimo el último modelo que funcionó y, si falla, los
+siguientes candidatos (modelos de `opencode models` que cumplen el patrón)
+hasta agotar los intentos. Imprime en stdout únicamente el nombre del modelo
+válido o la palabra "false". Los diagnósticos van a stderr.
 
 Opciones:
   --estado RUTA       fichero con el último modelo válido (por defecto SENSIBLE/modelo-ok.txt)
   --patron REGEX      filtro de candidatos de `opencode models` (por defecto ^opencode/.*-free$)
   --timeout SEGUNDOS  límite de cada ping (por defecto 30)
-  --max-intentos N    número máximo de modelos a probar, incluido el último válido (por defecto 5)
-  --lista             muestra el estado y los candidatos sin hacer ping
+  --max-intentos N    número máximo de modelos a probar (por defecto 5)
+  --lista             muestra el estado y los candidatos sin hacer ping ni aviso
   --ayuda, -h         muestra esta ayuda
 AYUDA
 }
@@ -50,16 +55,32 @@ if [[ ! "$TIMEOUT" =~ ^[1-9][0-9]*$ || ! "$MAX_INTENTOS" =~ ^[1-9][0-9]*$ ]]; th
   exit 2
 fi
 
-# El estado es local de esta máquina: si aún no existe, se siembra con el
-# último modelo conocido para que sea el primer candidato.
+# Detectar el llamador: el proceso padre (la shell que ejecutó este script).
+detectar_llamado() {
+  local linea candidato
+  linea="$(ps -o args= -p "$PPID" 2>/dev/null | tail -n 1)" || return 0
+  candidato="${linea##* }"
+  if [[ "$candidato" == */* ]]; then
+    candidato="${candidato##*/}"
+  fi
+  printf '%s\n' "$candidato"
+}
+LLAMADO="$(detectar_llamado)"
+[[ -n "$LLAMADO" ]] || LLAMADO="desconocido"
+
+# El estado es local de esta máquina: si aún no existe, no hay modelo
+# semilla; los candidatos son los de `opencode models`.
+ULTIMO=""
 if [[ -f "$ESTADO" ]]; then
   ULTIMO="$(head -n 1 "$ESTADO" | tr -d '[:space:]')"
-  [[ -n "$ULTIMO" ]] || ULTIMO="$SEMILLA"
-else
-  ULTIMO="$SEMILLA"
 fi
 
-CANDIDATOS=("$ULTIMO")
+# Candidatos: primero el último modelo válido, luego los modelos de
+# `opencode models` que cumplan el patrón, sin duplicados.
+CANDIDATOS=()
+if [[ -n "$ULTIMO" ]]; then
+  CANDIDATOS+=("$ULTIMO")
+fi
 while IFS= read -r modelo; do
   [[ -n "$modelo" ]] || continue
   ya_visto=0
@@ -70,7 +91,7 @@ while IFS= read -r modelo; do
 done < <(opencode models | grep -E "$PATRON" || true)
 
 if [[ $LISTAR -eq 1 ]]; then
-  echo "Estado: $ULTIMO"
+  echo "Estado: ${ULTIMO:-<ninguno>}"
   echo "Candidatos (hasta $MAX_INTENTOS):"
   for i in "${!CANDIDATOS[@]}"; do
     if (( i >= MAX_INTENTOS )); then break; fi
@@ -80,6 +101,17 @@ if [[ $LISTAR -eq 1 ]]; then
 fi
 
 mkdir -p "$(dirname "$ESTADO")" "$DIR_PRUEBA"
+
+# Envía el aviso por Telegram (best-effort: nunca impide el resultado).
+enviar_aviso() {
+  local modelo="$1"
+  local fecha
+  fecha="$(date --iso-8601=seconds)"
+  python3 "$NOTIF" modelo \
+    --modelo "$modelo" \
+    --llamado-por "$LLAMADO" \
+    --fecha "$fecha" >/dev/null 2>&1 || true
+}
 
 ping_modelo() {
   local modelo="$1" salida="" codigo=0
@@ -112,10 +144,13 @@ for modelo in "${CANDIDATOS[@]}"; do
     temporal="$ESTADO.tmp.$$"
     printf '%s\n' "$modelo" > "$temporal"
     mv -f "$temporal" "$ESTADO"
+    enviar_aviso "$modelo"
     printf '%s\n' "$modelo"
     exit 0
   fi
 done
 
+enviar_aviso "false"
 echo "Ningún modelo respondió tras $intentos intentos" >&2
+printf 'false\n'
 exit 1
