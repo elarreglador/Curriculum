@@ -14,6 +14,7 @@ import html as htmllib
 import json
 import os
 import re
+import subprocess
 import sys
 import time
 import unicodedata
@@ -50,6 +51,7 @@ LINKEDIN_SEARCH = "https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostin
 LINKEDIN_DETAIL = "https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/{}"
 REMOTIVE_SEARCH = "https://remotive.com/api/remote-jobs"
 HIMALAYAS_SEARCH = "https://himalayas.app/jobs/api/search"
+WEAREDEV_SEARCH = "https://www.wearedevelopers.com/jobs.md"
 
 CONSULTORAS = (
     "randstad", "adecco", "robert half", "michael page", "hays", "grafton",
@@ -190,6 +192,9 @@ def cargar_ids_vistos() -> set[str]:
                 ids.add(match.group(1))
             # Busca IDs de Remotive/Himalayas en URLs
             for match in re.finditer(r"(?:remotive\.com/remote-jobs/|himalayas\.app/companies/)[^/]+/jobs/([^/\s]+)", contenido):
+                ids.add(match.group(1))
+            # Busca IDs de WeAreDevelopers en URLs /jobs/ext/<id>-<slug>
+            for match in re.finditer(r"/jobs/ext/(\d+)-", contenido):
                 ids.add(match.group(1))
     return ids
 
@@ -393,6 +398,127 @@ def himalayas_search(terminos: str, limite: int, usar_cache: bool, ttl_horas: fl
     return ofertas
 
 
+
+
+# ---------------------------------------------------------------------------
+# WeAreDevelopers
+#
+# El portal publica el listado de ofertas como Markdown (guía para agentes:
+# https://www.wearedevelopers.com/agents.md). El detalle de cada oferta está
+# en /jobs/ext/<id>-<slug>.md, por lo que url + ".md" es el enlace al detalle.
+# ---------------------------------------------------------------------------
+
+MESES_ES = {
+    "enero": 1, "febrero": 2, "marzo": 3, "abril": 4, "mayo": 5, "junio": 6,
+    "julio": 7, "agosto": 8, "septiembre": 9, "octubre": 10, "noviembre": 11,
+    "diciembre": 12,
+    "january": 1, "february": 2, "march": 3, "april": 4, "june": 6,
+    "july": 7, "august": 8, "september": 9, "october": 10, "november": 11,
+    "december": 12,
+}
+
+
+def parse_fecha_es(texto: str | None) -> str | None:
+    """Convierte fechas del listado ('December 30, 2026') a formato ISO."""
+    if not texto:
+        return None
+    m = re.match(r"([A-Za-z]+)\s+(\d{1,2}),?\s+(\d{4})", texto.strip())
+    if not m or m.group(1).lower() not in MESES_ES:
+        return None
+    return f"{m.group(3)}-{MESES_ES[m.group(1).lower()]:02d}-{int(m.group(2)):02d}"
+
+
+def campo_bulk(fragmento: str, etiqueta: str) -> str | None:
+    """Extrae el valor de un campo '- **Etiqueta:** ...' de un bloque Markdown."""
+    m = re.search(r"- \*\*" + re.escape(etiqueta) + r":\*\* (.*)", fragmento)
+    return m.group(1).strip() if m else None
+
+
+def parse_wearedevelopers_listado(cuerpo: str) -> list[dict]:
+    ofertas = []
+    for bloque in re.split(r"\n(?=## )", cuerpo)[1:]:
+        if "- **Company:**" not in bloque:
+            continue
+        m_titulo = re.match(r"## (.*)", bloque)
+        url_view = re.search(r"- \[View job\]\((https://[^)]+)\)", bloque)
+        beneficios = ", ".join(
+            f for f in [campo_bulk(bloque, "Contract"), campo_bulk(bloque, "Experience")] if f
+        )
+        oferta = {
+            "id": "",
+            "titulo": (m_titulo.group(1).strip() if m_titulo else ""),
+            "empresa": campo_bulk(bloque, "Company") or "",
+            "ubicacion": campo_bulk(bloque, "Location") or "",
+            "remoto": False,
+            "fecha": parse_fecha_es(campo_bulk(bloque, "Published")),
+            "url": url_view.group(1) if url_view else "",
+            "beneficios": beneficios,
+            "descripcion": None,
+            "idioma": None,
+            "seniority": None,
+            "consultora": None,
+            "comercial": None,
+            "fuente": "wearedevelopers",
+        }
+        if url_view:
+            idm = re.search(r"/jobs/ext/(\d+)-", url_view.group(1))
+            oferta["id"] = idm.group(1) if idm else ""
+        texto = " ".join([oferta["ubicacion"], oferta["titulo"], oferta["beneficios"]])
+        oferta["remoto"] = bool(MARCAS_REMOTO.search(texto))
+        ofertas.append(oferta)
+    return ofertas
+
+
+def parse_wearedevelopers_detalle(cuerpo: str) -> dict:
+    datos: dict = {}
+    m = re.search(r"^# (.*)$", cuerpo, re.M)
+    if m:
+        datos["titulo"] = m.group(1).strip()
+    for etiqueta in ("Company", "Location", "Experience", "Salary", "Contract", "Skills", "Published", "Apply"):
+        valor = campo_bulk(cuerpo, etiqueta)
+        if valor:
+            datos[etiqueta.lower()] = valor
+    partes = []
+    for chunk in re.split(r"\n(?=## )", cuerpo):
+        if chunk.startswith("## About the Role") or chunk.startswith("## Description"):
+            _, _, resto = chunk.partition("\n")
+            partes.append(resto.strip())
+    datos["descripcion"] = "\n".join(p for p in partes if p) or None
+    datos["fecha"] = parse_fecha_es(datos.get("published"))
+    return datos
+
+
+def wearedevelopers_search(terminos: str, limite: int, usar_cache: bool, ttl_horos: float) -> list[dict]:
+    parametros = urllib.parse.urlencode({"country": "all", "q": terminos})
+    url = f"{WEAREDEV_SEARCH}?{parametros}"
+    cuerpo = http_get(url, usar_cache, ttl_horos, accept="text/markdown")
+    if cuerpo is None:
+        return []
+    return parse_wearedevelopers_listado(cuerpo)[:limite]
+
+
+def descargar_texto_curl(url: str) -> str | None:
+    """curl como fallback: el WAF de Cloudflare bloquea urllib en los
+    detalles .md de WeAreDevelopers."""
+    try:
+        resultado = subprocess.run(
+            ["curl", "-sL", "-A", USER_AGENT, "-H", "Accept: text/markdown", url],
+            capture_output=True, text=True, timeout=REQUEST_TIMEOUT, check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if resultado.returncode != 0:
+        return None
+    return resultado.stdout or None
+
+
+def wearedevelopers_detail(url: str, usar_cache: bool, ttl_horos: float) -> dict:
+    cuerpo = http_get(url + ".md", usar_cache, ttl_horos, accept="text/markdown")
+    if cuerpo is None:
+        cuerpo = descargar_texto_curl(url + ".md")
+    if cuerpo is None:
+        return {}
+    return parse_wearedevelopers_detalle(cuerpo)
 
 
 def deduplicar(ofertas: list[dict]) -> list[dict]:
@@ -611,6 +737,8 @@ def cmd_buscar(args: argparse.Namespace) -> int:
                                   not args.sin_cache, args.ttl_horas)
     elif args.fuente == "remotive":
         ofertas = remotive_search(terminos, args.limite, not args.sin_cache, args.ttl_horas)
+    elif args.fuente == "wearedevelopers":
+        ofertas = wearedevelopers_search(terminos, args.limite, not args.sin_cache, args.ttl_horas)
     else:
         ofertas = himalayas_search(terminos, args.limite, not args.sin_cache, args.ttl_horas)
 
@@ -629,12 +757,18 @@ def cmd_buscar(args: argparse.Namespace) -> int:
     if args.detalle:
         hidratadas = 0
         for oferta in validas[: args.detalle]:
-            if oferta["fuente"] != "linkedin" or oferta.get("descripcion"):
+            if oferta.get("descripcion"):
                 continue
-            detalle = linkedin_detail(oferta["id"], not args.sin_cache, args.ttl_horas)
+            if oferta["fuente"] == "linkedin":
+                detalle = linkedin_detail(oferta["id"], not args.sin_cache, args.ttl_horos)
+            elif oferta["fuente"] == "wearedevelopers" and oferta.get("url"):
+                detalle = wearedevelopers_detail(oferta["url"], not args.sin_cache, args.ttl_horas)
+            else:
+                continue
             if detalle.get("descripcion"):
                 oferta["descripcion"] = detalle["descripcion"]
-                oferta["criterios"] = detalle.get("criterios", [])
+                if oferta["fuente"] != "wearedevelopers":
+                    oferta["criterios"] = detalle.get("criterios", [])
                 oferta["idioma"] = inferir_idioma(oferta["descripcion"])
                 hidratadas += 1
         print(f"[buscar] {hidratadas} ofertas hidratadas con su descripcion", file=sys.stderr)
@@ -867,7 +1001,7 @@ def main() -> int:
 
     buscar = sub.add_parser("buscar", help="buscar ofertas en una fuente concreta")
     buscar.add_argument("terminos", nargs="+")
-    buscar.add_argument("--fuente", choices=["linkedin", "remotive", "himalayas"], default="linkedin")
+    buscar.add_argument("--fuente", choices=["linkedin", "remotive", "himalayas", "wearedevelopers"], default="linkedin")
     buscar.add_argument("--geo", help="ubicacion para LinkedIn (texto)")
     buscar.add_argument("--remoto", action="store_true", help="sumar encaje a las ofertas remotas")
     buscar.add_argument("--paginas", type=int, default=1, help="paginas de 25 ofertas (por defecto 1)")

@@ -34,6 +34,7 @@ encaje perfecto y "Senior Cloud Architect" no, aunque ambas contengan `iot` y
 |---|---|---|
 | LinkedIn (endpoint público de invitado) | **La principal.** Ofertas de España con título, empresa, fecha y descripción completa | Es un endpoint no oficial aunque público y anónimo; ritmo limitado. `f_WT` (filtro de remoto) **no lo respeta**: el remoto se detecta por el texto de la ubicación |
 | Remotive, Himalayas | Complemento de **remoto Europa** | Cobertura de España casi nula: filtrar siempre por `--ubicacion` |
+| WeAreDevelopers | Busca en el listado Markdown del portal (`/jobs.md`, `country=all`) | ~25 ofertas por petición; el detalle `.md` por oferta (`--detalle`) |
 | InfoJobs, Indeed, el propio LinkedIn con sesión | No se usan | Bloquean o exigen login. Si hacen falta, `websearch` |
 | Web oficial de una empresa (web de empleo) | Para ofertas concretas que no salen en portales | `webfetch` sobre la URL de la empresa |
 | Web de empleo de empresas registradas (`ofertas/empresas.json`) | **Empresas conocidas** (pequeñas o que no publican en portales grandes) | `webfetch` sobre `url_empleo` de cada registro; se anota la revisión en `empresas.json` |
@@ -63,6 +64,9 @@ python3 $S buscar "backend developer" --geo "Castellón, Spain" --seniority "jun
 # remoto Europa (obligatorio filtrar por geografía aquí)
 python3 $S remoto "backend python kubernetes" --dias 45 \
   --ubicacion "spain,worldwide,europe,emea,united kingdom,netherland"
+
+# fuente WeAreDevelopers (country=all; el detalle .md se hidrata con --detalle)
+python3 $S buscar "python developer" --fuente wearedevelopers --limite 25 --detalle 10 --minimo 55
 
 # descripción completa de una oferta concreta
 python3 $S detalle 4441123182
@@ -172,9 +176,20 @@ Alicante en la primera página.
    `--ubicacion-media`, `--paginas 1`, `--detalle 10` en N1/N2 y `--detalle 5`
    en N3. Guarda el JSON de cada pasada y deduplica por ID al consolidarlas.
 
-2. **Remoto Europa** (`remoto`): solo tiene sentido con `--ubicacion`.
+2. **Fuente WeAreDevelopers** (`--fuente wearedevelopers`): el listado de
+   ofertas del portal en Markdown con `country=all` (incluye las ofertas
+   100 % remotas de Europa). Se consulta con los mismos términos y se guarda
+   en `wearedevelopers.json` en el directorio de pasadas:
 
-3. **Reserva:** repite el script con `--minimo 25 --sufijo reserva` sobre la
+   ```bash
+   S=.opencode/skills/job-search/scripts/ofertas.py
+   python3 $S buscar "python developer" --fuente wearedevelopers --limite 25 \
+     --detalle 10 --minimo 55
+   ```
+
+3. **Remoto Europa** (`remoto`): solo tiene sentido con `--ubicacion`.
+
+4. **Reserva:** repite el script con `--minimo 25 --sufijo reserva` sobre la
    misma salida. Con la caché de 6 h no son peticiones nuevas: es la misma
    búsqueda con el filtro de encaje bajo. Esa reserva alimenta la sección
    «Reserva para envío escalonado» del informe, que consume `auto-apply` cuando
@@ -352,6 +367,7 @@ le faltan ofertas para su objetivo de 15 candidaturas.
 | Dato | Fuente | Fecha |
 |---|---|---|
 | Ofertas | LinkedIn, endpoint público de invitado | YYYY-MM-DD |
+| Ofertas | WeAreDevelopers (listado Markdown, country=all) | YYYY-MM-DD |
 | Ofertas | Web de empleo de empresas registradas (`ofertas/empresas.json`) | YYYY-MM-DD |
 ```
 
@@ -438,3 +454,7 @@ No los vuelvas a descubrir a costa de una petición:
   asistentes, IA genérica) y plataformas de *staffing* sin filtrar (`lemon.io`,
   `A.Team`). Sube `--minimo`, añádelas a `--descartar`, y **espera que la lista
   remota salga vacía**: es un resultado legítimo, no un fallo.
+- WeAreDevelopers publica el detalle de cada oferta en `<url>.md` (mismo path
+  + `.md`). El listado se parsea del `.md`; el detalle se hidrata con
+  `--detalle`. El WAF de Cloudflare bloquea urllib en esos `.md`, así que
+  `wearedevelopers_detail` usa `curl` como fallback.

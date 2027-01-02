@@ -2,6 +2,7 @@
 
 ## Features
 
+- [x] Fuente WeAreDevelopers en `ofertas.py` (enmienda spec 03): `--fuente wearedevelopers`, listado `/jobs.md?country=all&q=…` en Markdown y detalle por oferta en `<url>.md` (hidratado con `--detalle`, curl como fallback por el WAF de Cloudflare); la pasada se guarda en `wearedevelopers.json`.
 - [x] Aviso por Telegram de cada oferta enviada (spec 09): helper `notificar_telegram.py` enganchado en el Paso 9 de `auto-apply`.
 - [x] Destino propio de los avisos (enmienda de la spec 09): grupo «Busqueda empleo» configurado en `SENSIBLE/telegram-postulacion.env`, sin tocar el chat de las alertas de D-Lab.
 - [x] Envío sin tope diario (enmienda de la spec 08): objetivo de al menos 15 candidaturas por ejecución, pisos de encaje 55/45/35/25, reserva en `job-search` y modo ampliado a puestos de técnico.

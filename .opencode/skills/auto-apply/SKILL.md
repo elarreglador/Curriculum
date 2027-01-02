@@ -224,8 +224,9 @@ cuentas.
 1. **Búsqueda nueva obligatoria en cada ejecución.** Ejecuta `job-search` desde
    cero con el `HHMM` de esta pasada: **una pasada por cada provincia admitida**
    en `sources/criterios-busqueda.md` (N1-N3; no solo Valencia, Barcelona y
-   Madrid) **más la pasada remota**, **incluida la reserva con encaje ≥ 25** de
-   su Paso 2. Usa un directorio propio de salida para esta ejecución
+   Madrid) **más la fuente WeAreDevelopers (country=all)**, **la pasada
+   remota**, **incluida la reserva con encaje ≥ 25** de su Paso 2. Usa un
+   directorio propio de salida para esta ejecución
    (`ofertas/YYYYMMDD/pasadas-HHMM`), sin leer ni reutilizar `pasadas/` ni
    `lista-*.md` de ejecuciones anteriores del mismo día. Si la búsqueda reduce
    las pasadas a tres ciudades, está incumpliendo la skill: exige la cobertura
